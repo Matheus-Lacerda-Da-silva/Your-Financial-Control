@@ -1,5 +1,11 @@
 # Diário de Desenvolvimento
 
+## 2026-12-01 — Redesign de Transações concluído e aprovado
+
+Cadastro e histórico passaram a reutilizar a variante `painel` de `SuperficieVidro`, com o fundo e a sidebar do layout principal. O formulário usa Receita e Despesa como opções de rádio estilizadas. O histórico usa uma lista responsiva com todas as informações, sinais monetários e ações por item. Os diálogos e regras financeiras foram preservados.
+
+O usuário aprovou o redesign após testes funcionais e visuais bem-sucedidos nos temas claro e escuro, no desktop e no mobile. No encerramento, os 68 testes do frontend, o lint e o build com TypeScript passaram. A auditoria completa de acessibilidade continua pendente. Os detalhes estão no [registro da validação visual](../frontend/VALIDACAO_VISUAL.md). Categorias é a próxima etapa do refinamento visual, conforme [[04 - Roadmap]].
+
 ## 2026-12-01 — Aprovação do redesign do dashboard e do layout principal
 
 A Visão geral adotou as ondas oficiais do YFC e superfícies translúcidas nos dois temas. O halo acompanha a rolagem real e permanece à esquerda com movimento reduzido ou sem rolagem. A sidebar desktop passou a flutuar com margem de 20 px e ações de tema e saída no rodapé. No mobile, as ações ficam no menu temporário. Os cartões e estados vazios ficaram mais compactos. Seções, dados, ações e regras financeiras foram preservados.

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { alpha, darken } from '@mui/material/styles'
 
 import {
   Alert,
@@ -8,34 +9,37 @@ import {
   Box,
   Button,
   CardContent,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  IconButton,
   MenuItem,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
+  FormControl,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+  Stack,
   TextField,
   Typography,
 } from '@mui/material'
 
-import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
+import Add from '@mui/icons-material/Add'
+import ArrowDownward from '@mui/icons-material/ArrowDownward'
+import ArrowUpward from '@mui/icons-material/ArrowUpward'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import SuperficieVidro from '../components/SuperficieVidro'
 import TransacaoCard from '../components/TransacaoCard'
-import { dataLocalAtual, formatarData, formatarMoeda } from '../utils/formatadores'
+import { dataLocalAtual } from '../utils/formatadores'
 
 import type { TransacaoExibicao, TransacaoRegistrada } from '../types/transacao'
 import type { Categoria } from '../types/categoria'
 import { converterParaCentavos, centavosParaEntrada } from '../utils/dinheiro'
+
+const tiposTransacao = [
+  { valor: 'receita', rotulo: 'Receita', cor: 'success', Icone: ArrowUpward },
+  { valor: 'despesa', rotulo: 'Despesa', cor: 'error', Icone: ArrowDownward },
+] as const
 
 type TransacaoNova = Omit<TransacaoRegistrada, 'id'>
 
@@ -63,6 +67,7 @@ function Transacoes({
   onEditarTransacao,
 }: TransacoesProps) {
   const tituloHistorico = useRef<HTMLHeadingElement>(null)
+  const exclusaoConfirmada = useRef(false)
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null)
   const [descricao, setDescricao] = useState('')
   const [tipo, setTipo] = useState<TransacaoRegistrada['tipo']>('receita')
@@ -141,6 +146,7 @@ function Transacoes({
   }
 
   const abrirExclusao = (transacao: TransacaoExibicao) => {
+    exclusaoConfirmada.current = false
     setAviso(null)
     onLimparErro()
     setTransacaoParaExcluir(transacao)
@@ -189,23 +195,22 @@ function Transacoes({
   }
 
   return (
-    <Box sx={tema => ({ background: tema.glass.fundoDashboard, borderRadius: 4, p: { xs: 1, sm: 3 }, minWidth: 0 })}>
+    <Stack spacing={{ xs: 2, lg: 2.5 }} sx={{ minWidth: 0 }}>
       <Snackbar open={transacaoEmEdicao === null && transacaoParaExcluir === null && (aviso !== null || erroFinanceiro !== null)} autoHideDuration={5000} onClose={() => { setAviso(null); onLimparErro() }}>
         <Alert severity={erroFinanceiro || aviso?.erro ? 'error' : 'success'} onClose={() => { setAviso(null); onLimparErro() }} variant="filled">
           {erroFinanceiro ?? aviso?.texto}
         </Alert>
       </Snackbar>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Transações
-      </Typography>
+      <Box>
+        <Typography variant="h4" component="h1">Transações</Typography>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
+          Cadastre e acompanhe suas movimentações financeiras.
+        </Typography>
+      </Box>
 
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Cadastre e acompanhe suas movimentações financeiras.
-      </Typography>
-
-      <SuperficieVidro>
+      <SuperficieVidro aparencia="painel" component="section" aria-labelledby="nova-transacao">
         <CardContent>
-          <Typography variant="h6" component="h2" id="nova-transacao" sx={{ mb: 3 }}>
+          <Typography variant="h6" component="h2" id="nova-transacao" sx={{ mb: 2 }}>
             Nova transação
           </Typography>
 
@@ -213,13 +218,56 @@ function Transacoes({
             component="form"
             aria-labelledby="nova-transacao"
             onSubmit={cadastrarTransacao}
-            sx={{
+            sx={tema => ({
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' },
-              gap: 2.5,
-              '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' },
-            }}
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1.35fr) minmax(0, 1fr) auto' },
+              gap: 2,
+              '& .MuiInputLabel-root:not(.Mui-error):not(.Mui-disabled)': { color: tema.acesso.textoSecundario },
+              '& .MuiOutlinedInput-root': {
+                minHeight: 52,
+                borderRadius: '16px',
+                bgcolor: alpha(tema.acesso.texto, 0.045),
+                '&:not(.Mui-error):not(.Mui-disabled) fieldset': { borderColor: tema.acesso.textoSecundario },
+                '&:not(.Mui-error):not(.Mui-disabled):hover fieldset': { borderColor: tema.acesso.texto },
+                '&.Mui-focused:not(.Mui-error) fieldset': { borderColor: tema.acesso.destaque },
+                '& input[type="date"]': { colorScheme: tema.palette.mode },
+                '@media (prefers-reduced-motion: reduce)': { '& fieldset': { transition: 'none' } },
+              },
+            })}
           >
+            <FormControl sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+              <RadioGroup
+                aria-label="Tipo de transação"
+                value={tipo}
+                onChange={(_, valor) => {
+                  setTipo(valor === 'despesa' ? 'despesa' : 'receita')
+                  setCategoriaId('')
+                }}
+                sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: { xs: 1, sm: 2 } }}
+              >
+                {tiposTransacao.map(({ valor, rotulo, cor, Icone }) => (
+                  <FormControlLabel
+                    key={valor}
+                    value={valor}
+                    control={<Radio disableRipple sx={{ position: 'absolute', inset: 0, p: 0, opacity: 0 }} />}
+                    label={<Stack component="span" direction="row" spacing={0.75} sx={{ alignItems: 'center' }}><Icone aria-hidden="true" />{rotulo}</Stack>}
+                    sx={tema => ({
+                      position: 'relative', m: 0, px: 0.5, minHeight: 48, justifyContent: 'center',
+                      border: '1px solid', borderColor: tema.palette[cor].main, borderRadius: '14px',
+                      color: tema.palette.mode === 'light' ? darken(tema.palette[cor].main, 0.10) : tema.palette[cor].main,
+                      '&:hover': { bgcolor: alpha(tema.palette[cor].main, 0.09) },
+                      '&:has(input:checked)': {
+                        bgcolor: tema.palette[cor].main,
+                        color: tema.palette.mode === 'dark' ? tema.acesso.opaca : tema.acesso.textoBotao,
+                        '& .MuiFormControlLabel-label': { fontWeight: 750 },
+                      },
+                      '&:has(input:focus-visible)': { outline: `3px solid ${tema.acesso.destaque}`, outlineOffset: 3 },
+                      '@media (prefers-reduced-motion: no-preference)': { transition: 'background-color 160ms ease, color 160ms ease' },
+                    })}
+                  />
+                ))}
+              </RadioGroup>
+            </FormControl>
             <TextField
               label="Descrição"
               value={descricao}
@@ -228,16 +276,6 @@ function Transacoes({
               fullWidth
             />
 
-            <TextField
-              select
-              label="Tipo de transação"
-              value={tipo}
-              onChange={(evento) => { setTipo(evento.target.value as TransacaoRegistrada['tipo']); setCategoriaId('') }}
-              fullWidth
-            >
-              <MenuItem value="receita">Receita</MenuItem>
-              <MenuItem value="despesa">Despesa</MenuItem>
-            </TextField>
 
             <TextField
               label="Valor (R$)"
@@ -252,6 +290,7 @@ function Transacoes({
             <TextField
               select
               label="Categoria"
+              sx={{ gridColumn: { lg: 1 }, minWidth: 0, '& .MuiSelect-select': { whiteSpace: 'normal', overflowWrap: 'anywhere' } }}
               value={categoriaCadastroValida ? categoriaId : ''}
               disabled={!categoriasProntas}
               onChange={(evento) => setCategoriaId(evento.target.value)}
@@ -278,103 +317,45 @@ function Transacoes({
               fullWidth
             />
 
-            <Button variant="contained" type="submit" disabled={!categoriasProntas} sx={{ minHeight: 48, alignSelf: 'end', justifySelf: { xs: 'stretch', sm: 'start' } }}>
+            <Button variant="contained" type="submit" startIcon={<Add />} disabled={!categoriasProntas} sx={tema => ({
+              minHeight: 52, alignSelf: 'start', justifySelf: { xs: 'stretch', sm: 'start' },
+              '&:not(:disabled)': { background: tema.acesso.botao, color: tema.acesso.textoBotao },
+              '&:hover:not(:disabled)': { boxShadow: `0 3px 12px ${alpha(tema.acesso.destaque, 0.35)}` },
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+            })}>
               Cadastrar transação
             </Button>
           </Box>
           {(erroCategorias || (categoriasProntas && categoriasCadastro.length === 0)) && <Button component={Link} to="/categorias" sx={{ mt: 1, minHeight: 44 }}>{erroCategorias ? 'Ir para Categorias' : 'Cadastrar categorias'}</Button>}
         </CardContent>
       </SuperficieVidro>
-      <SuperficieVidro sx={{ mt: 3 }}>
+      <SuperficieVidro aparencia="painel" component="section" aria-labelledby="historico-transacoes">
         <CardContent>
           <Typography variant="h6" component="h2" id="historico-transacoes" ref={tituloHistorico} tabIndex={-1} sx={{ mb: 2, '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 3 } }}>
             Histórico de transações
           </Typography>
 
           {transacoes.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: { xs: 3, sm: 5 }, px: 1, maxWidth: 440, mx: 'auto' }}>
-              <ReceiptLongOutlined aria-hidden="true" sx={{ fontSize: 40, color: 'primary.main', mb: 2 }} />
+            <Box sx={{ textAlign: 'center', py: 1.5, px: 1, maxWidth: 440, mx: 'auto' }}>
+              <ReceiptLongOutlined aria-hidden="true" sx={{ fontSize: 30, color: 'primary.main', mb: 0.75 }} />
               <Typography variant="h6" component="h3">Seu histórico começa aqui</Typography>
               <Typography color="text.secondary" sx={{ mt: 1 }}>Cadastre sua primeira receita ou despesa no formulário acima.</Typography>
             </Box>
           ) : (
-            <Box>
-              <Box sx={{ display: { xs: 'grid', sm: 'none' }, gap: 2 }}>
-                {transacoes.map((transacao) => (
-                  <TransacaoCard
-                    key={transacao.id}
-                    transacao={transacao}
-                    onEditar={() => abrirEdicao(transacao)}
-                    onExcluir={() => abrirExclusao(transacao)}
-                  />
-                ))}
-              </Box>
-              <TableContainer tabIndex={0} role="region" aria-labelledby="historico-transacoes" sx={{ display: { xs: 'none', sm: 'block' }, maxWidth: '100%', overflowX: 'auto', '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: -3 } }}>
-              <Table aria-labelledby="historico-transacoes" sx={{ minWidth: 880, tableLayout: 'fixed', '& th, & td': { verticalAlign: 'top' } }}>
-                <TableHead>
-                  <TableRow>
-                    <TableCell sx={{ width: '22%' }}>Descrição</TableCell>
-                    <TableCell sx={{ width: '16%' }}>Categoria</TableCell>
-                    <TableCell sx={{ width: '14%' }}>Data</TableCell>
-                    <TableCell sx={{ width: '12%' }}>Tipo</TableCell>
-                    <TableCell align="right" sx={{ width: '22%' }}>Valor</TableCell>
-                    <TableCell align="center" sx={{ width: '14%' }}>Ações</TableCell>
-                  </TableRow>
-                </TableHead>
-
-                <TableBody>
-                  {transacoes.map((transacao) => (
-                    <TableRow key={transacao.id}>
-                      <TableCell component="th" scope="row" sx={{ overflowWrap: 'anywhere', fontWeight: 650 }}>{transacao.descricao}</TableCell>
-                      <TableCell sx={{ overflowWrap: 'anywhere' }}>{transacao.categoria}</TableCell>
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatarData(transacao.data)}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={transacao.tipo === 'receita' ? 'Receita' : 'Despesa'}
-                          color={transacao.tipo === 'receita' ? 'success' : 'error'}
-                          size="small"
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell
-                        align="right"
-                        sx={{
-                          color: transacao.tipo === 'receita' ? 'success.main' : 'error.main',
-                          fontWeight: 'bold',
-                          fontVariantNumeric: 'tabular-nums',
-                          overflowWrap: 'anywhere',
-                        }}
-                      >
-                        {(formatarMoeda(transacao.valorCentavos))}
-                      </TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          aria-label={`Editar transação: ${transacao.descricao}`}
-                          sx={{ width: 44, height: 44 }}
-                          color="primary"
-                          onClick={() => abrirEdicao(transacao)}
-                        >
-                          <EditIcon />
-                        </IconButton>
-                        <IconButton
-                          aria-label={`Excluir transação: ${transacao.descricao}`}
-                          sx={{ width: 44, height: 44 }}
-                          color="error"
-                          onClick={() => abrirExclusao(transacao)}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              </TableContainer>
-            </Box>
+            <Stack component="ul" sx={{ listStyle: 'none', p: 0, m: 0, '& > li + li': { borderTop: 1, borderColor: 'divider' } }}>
+              {transacoes.map(transacao => (
+                <TransacaoCard
+                  key={transacao.id}
+                  transacao={transacao}
+                  onEditar={() => abrirEdicao(transacao)}
+                  onExcluir={() => abrirExclusao(transacao)}
+                />
+              ))}
+            </Stack>
           )}
         </CardContent>
       </SuperficieVidro>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>As transações são temporárias e ficam apenas nesta sessão. Ao recarregar a aplicação ou sair, elas serão apagadas.</Typography>
+      <Typography variant="body2" color="text.secondary">As transações são temporárias e ficam apenas nesta sessão. Ao recarregar a aplicação ou sair, elas serão apagadas.</Typography>
       <Dialog
         open={transacaoParaExcluir !== null}
         onClose={() => setTransacaoParaExcluir(null)}
@@ -382,7 +363,12 @@ function Transacoes({
         aria-describedby="descricao-exclusao"
         slotProps={{ transition: { onExited: () => {
           // O botão de origem deixa de existir após confirmar a exclusão.
-          if (!document.activeElement || document.activeElement === document.body) tituloHistorico.current?.focus()
+          const foco = document.activeElement
+          if (exclusaoConfirmada.current && (
+            !foco || foco === document.body || foco.closest('[aria-labelledby="titulo-exclusao"]')
+          )) {
+            tituloHistorico.current?.focus()
+          }
         } } }}
       >
         <DialogTitle id="titulo-exclusao">Excluir transação</DialogTitle>
@@ -406,6 +392,7 @@ function Transacoes({
               if (transacaoParaExcluir) {
                 const erroExclusao = onExcluirTransacao(transacaoParaExcluir.id)
                 if (erroExclusao) { setAviso({ texto: erroExclusao, erro: true }); return }
+                exclusaoConfirmada.current = true
               }
               setTransacaoParaExcluir(null)
             }}
@@ -504,7 +491,7 @@ function Transacoes({
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </Stack>
   )
 }
 

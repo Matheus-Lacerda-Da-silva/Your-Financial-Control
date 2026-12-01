@@ -172,31 +172,25 @@ Etapa 4 — roteiro de validação manual com dados fictícios.
 - Recarregar e conferir a preferência salva.
 - Conferir legibilidade de campos, menus, notificações, valores e botões nos dois temas.
 
-## Transações
+## Transações — redesign de 2026-12-01
 
-Refinamento de 2026-11-11 implementado no código. Validação no navegador e aprovação visual do usuário pendentes; os itens abaixo são roteiro, não resultados.
+**Concluído e aprovado.** O usuário confirmou que os testes manuais funcionais e visuais passaram nos temas claro e escuro, tanto no desktop quanto no mobile.
 
-Integração com Categorias: antes do primeiro lançamento, criar categorias dos tipos necessários. O campo Categoria agora é um seletor por tipo, sem escolha automática. Trocar o tipo limpa a seleção no cadastro e na edição. Sem opções, conferir orientação e navegação para Categorias; sair do diálogo por esse link descarta o rascunho da edição, sem alterar o registro.
+### Verificações técnicas
 
-- Nos dois temas, conferir os dois painéis `SuperficieVidro`, campos com fundo opaco e cartões móveis sem blur. Desativar `@supports` no inspetor e conferir o fallback opaco. Medir contraste composto: texto normal 4,5:1, texto grande e controles essenciais 3:1.
-- Conferir 320, 375, 768, 1024 e 1440 px, transições 599/600, 899/900 e 1535/1536 px e zoom de 200%. O formulário deve continuar visível, com ordem Descrição → Tipo → Valor → Categoria → Data → Cadastrar. A rolagem horizontal deve ficar restrita à tabela, inclusive pelo teclado ao focar seu contêiner.
-- No histórico vazio, conferir ícone decorativo, título e orientação para o formulário acima, sem outro botão de cadastro.
-- Usar descrição e categoria longas, inclusive palavras sem espaços, e valores grandes fictícios. Conferir números tabulares, ausência de cortes, rótulos Receita/Despesa e acesso às duas ações nos cartões e na tabela.
-- Em edição, tentar descrição/categoria somente com espaços, data vazia, zero, `0.005` e valor acima do limite. Conferir alerta dentro do diálogo, sem expiração automática enquanto aberto, e preservação dos campos e do registro recusado. Corrigir e salvar: não deve reaparecer mensagem de erro antiga.
-- Usar Tab/Shift+Tab, Enter/Espaço e Escape nos diálogos. Conferir foco inicial na descrição ao editar e em Cancelar ao excluir; foco contido e retorno ao acionador ao cancelar/fechar/salvar. Ao confirmar exclusão, conferir foco no título do histórico se o acionador removido não puder recebê-lo. Repetir com o último registro e ao mudar o breakpoint com diálogo aberto.
-- Conferir nomes acessíveis de Editar/Excluir com a descrição, alvos de ação de pelo menos 44 px e foco visível. Conferir alerta anunciado por leitor de tela e ausência de sobreposição com notificações, menu ou alternador de tema.
-- Conferir aviso de dados temporários no fim da página e perda dos lançamentos ao recarregar/sair. Usar somente dados fictícios.
+- Na reexecução de encerramento, 68 testes passaram, assim como lint e build com TypeScript. O JS principal tem 878,39 kB (256,72 kB gzip), com aviso do Vite acima de 500 kB.
+- O ensaio em Chrome headless usou API local, autenticação simulada e dados fictícios. Os estados vazio e preenchido foram conferidos nos dois temas em 320, 375, 599, 600, 768, 899, 900, 1024, 1199, 1200, 1440 e 1920 px.
+- O fluxo exercitou seleção por seta, filtro e limpeza da categoria, cadastro inválido, receita e despesa, edição inválida e bem-sucedida, cancelamento e confirmação de exclusão e retorno de foco. O saldo na Visão geral refletiu a edição. Também foram conferidos descrição sem espaços e valor extenso a 320 px, fallback opaco, movimento reduzido e navegação pelas demais páginas.
+- O catálogo simulado cobriu carregamento, serviço indisponível e catálogo vazio. A regressão de login e cadastro cobriu os dois temas, seis larguras e a ida e a volta da iluminação a 1440 px.
+- A amostragem sobre o fundo composto a 1440 px encontrou contraste mínimo de 4,70:1 no claro e 6,37:1 no escuro para os textos medidos. O seletor preenchido atingiu pelo menos 4,95:1 no claro e 8,23:1 no escuro. A verificação de zoom usou simulação CSS a 200%. Zoom nativo e leitor de tela seguem sem resultado específico documentado. A auditoria completa de acessibilidade permanece pendente.
 
-- Cadastrar uma receita e uma despesa e conferir os totais na visão geral.
-- Conferir a data local atual no cadastro e depois de salvar.
-- No celular, conferir cartões com as ações Editar e Excluir; em telas maiores, conferir a tabela.
-- Testar descrições e categorias longas e valores grandes.
-- Editar um lançamento e conferir a atualização dos valores.
-- Cancelar uma exclusão e conferir que o registro permanece; confirmar e conferir a remoção.
-- Conferir que a exclusão tem somente Cancelar e Excluir.
-- Conferir mensagem para campos inválidos e notificação de cadastro concluído.
+### Roteiro de regressão de Transações
 
-Os dados financeiros continuam apenas em memória. Recarregar apaga as transações; somente a preferência de tema é salva.
+1. Conferir os dois temas e as larguras acima, além de zoom nativo de 200%. Comparar o acabamento com login e Visão geral. Conferir a visibilidade das ondas, os dois painéis de vidro e o histórico sem recortes, incluindo descrições, categorias e valores grandes.
+2. Alternar Receita e Despesa por toque, clique e teclado. Conferir o preenchimento verde ou vermelho, foco visível, filtro de categoria e limpeza da seleção ao trocar de tipo. Conferir carregamento, indisponibilidade e catálogo sem opções, com orientação e acesso a Categorias quando disponível.
+3. Cadastrar uma receita e uma despesa fictícias, conferir a data local, os sinais e as cores dos valores, a notificação e os totais na Visão geral. Conferir a mensagem com campos inválidos ou valor fora da precisão aceita.
+4. Editar um lançamento no diálogo e verificar que o tipo continua em dropdown. Exercitar cancelamento, salvamento e erro de edição. Cancelar e confirmar uma exclusão. Conferir Enter, Escape, foco inicial, retorno ao acionador e foco no título do histórico após excluir o último item.
+5. Conferir o fallback opaco sem desfoque e os estados de foco, seleção e erro nos dois temas. Repetir com movimento reduzido e, com leitor de tela, verificar o grupo de tipo e os nomes das ações da lista. O aviso de transações temporárias permanece abaixo do histórico.
 
 ## Categorias e integridade dos vínculos
 
