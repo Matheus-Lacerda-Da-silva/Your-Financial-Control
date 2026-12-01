@@ -1,10 +1,16 @@
 # Diário de Desenvolvimento
 
+## 2026-12-01 — Redesign de Categorias concluído e aprovado
+
+Categorias passou a usar três painéis de vidro independentes, com Receita e Despesa agrupadas em listas responsivas e contadores derivados do catálogo confirmado. O seletor de tipo de cadastro foi extraído de Transações e compartilhado. Validação, CRUD, vínculos e reconciliação permanecem sob o fluxo existente.
+
+O usuário confirmou que os testes manuais funcionaram corretamente e aprovou os temas claro e escuro conforme o conceito visual. No encerramento, passaram os 68 testes, o lint e o build com TypeScript. Zoom nativo, leitor de tela e auditoria completa de acessibilidade seguem pendentes. Veja [os resultados técnicos e o roteiro de regressão](../frontend/VALIDACAO_VISUAL.md). Metas é a próxima e última página desta etapa, conforme [[04 - Roadmap]].
+
 ## 2026-12-01 — Redesign de Transações concluído e aprovado
 
 Cadastro e histórico passaram a reutilizar a variante `painel` de `SuperficieVidro`, com o fundo e a sidebar do layout principal. O formulário usa Receita e Despesa como opções de rádio estilizadas. O histórico usa uma lista responsiva com todas as informações, sinais monetários e ações por item. Os diálogos e regras financeiras foram preservados.
 
-O usuário aprovou o redesign após testes funcionais e visuais bem-sucedidos nos temas claro e escuro, no desktop e no mobile. No encerramento, os 68 testes do frontend, o lint e o build com TypeScript passaram. A auditoria completa de acessibilidade continua pendente. Os detalhes estão no [registro da validação visual](../frontend/VALIDACAO_VISUAL.md). Categorias é a próxima etapa do refinamento visual, conforme [[04 - Roadmap]].
+O usuário aprovou o redesign após testes funcionais e visuais bem-sucedidos nos temas claro e escuro, no desktop e no mobile. No encerramento, os 68 testes do frontend, o lint e o build com TypeScript passaram. A auditoria completa de acessibilidade continua pendente. Os detalhes estão no [registro da validação visual](../frontend/VALIDACAO_VISUAL.md). A etapa seguinte foi o redesign de Categorias. Veja [[04 - Roadmap]].
 
 ## 2026-12-01 — Aprovação do redesign do dashboard e do layout principal
 

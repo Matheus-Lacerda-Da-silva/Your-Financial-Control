@@ -194,18 +194,32 @@ Etapa 4 — roteiro de validação manual com dados fictícios.
 
 ## Categorias e integridade dos vínculos
 
+### Redesign de Categorias — 2026-12-01
+
+**Concluído e aprovado após validação manual.** O usuário confirmou que os testes funcionais passaram e que o resultado visual nos temas claro e escuro corresponde ao conceito aprovado.
+
+#### Verificações técnicas
+
+- Na reexecução de encerramento, 68 testes, lint, build com TypeScript e `git diff --check` passaram. O Vite manteve o aviso de bundle acima de 500 kB.
+- Chrome headless com dados fictícios, API local e autenticação simulada. Foram verificadas 40 combinações dos estados vazio e preenchido nos dois temas, de 320 a 1920 px, incluindo 899 e 900 px. Os três painéis ficaram visíveis, os grupos empilharam abaixo de 900 px e passaram a duas colunas a partir desse ponto. Não houve rolagem horizontal da página nem consultas adicionais ao mudar o tema ou a largura. Também foram conferidos um grupo vazio e nomes longos.
+- O ensaio cobriu nome inválido, normalização, duplicidade, cadastro, renomeação refletida em Transações, mudança de grupo, cancelamento, exclusão, bloqueios por vínculo, gravação pendente, reconciliação de resposta incerta e nova tentativa após falha de carga. Os contadores acompanharam o catálogo confirmado.
+- Foram conferidos teclado, retorno de foco ao fechar os diálogos, foco no título quando a ação de origem desaparece, fallback opaco e movimento reduzido. O contraste amostral de texto a 1440 px ficou em pelo menos 4,93:1 no tema claro e 6,46:1 no escuro.
+- A regressão de Transações passou nos dois temas, incluindo seleção de tipo, filtro e limpeza da categoria e fluxos de gravação. Login e cadastro também foram verificados. O zoom de 200% foi simulado por CSS. Zoom nativo, leitor de tela e auditoria completa de acessibilidade ficam para verificação manual.
+
+### Roteiro de regressão
+
 No YFC-Development, o usuário confirmou criação, edição, exclusão, bloqueio de duplicidade e persistência das categorias após F5 e após logout e login. Os registros foram conferidos no Supabase. Os itens abaixo complementam o roteiro para vínculos locais, responsividade e acessibilidade.
 
-- Entrar com a conta de teste e abrir Categorias. Conferir o catálogo da conta, o estado vazio em uma conta sem registros e o formulário Nome → Tipo → Cadastrar.
+- Entrar com a conta de teste e abrir Categorias. Conferir o catálogo da conta, o estado vazio em uma conta sem registros e o formulário Tipo → Nome → Cadastrar.
 - Criar “Salário” como Receita e “Alimentação” como Despesa. Nome vazio ou somente espaços deve ser recusado; espaços externos e internos repetidos devem ser normalizados. “ SALÁRIO ” deve duplicar “Salário” no mesmo tipo; o mesmo nome no outro tipo pode existir. Acentos permanecem significativos.
 - Editar uma categoria sem vínculos: mudar nome e tipo; tentar duplicar outra categoria do tipo de destino. Em recusa, conferir alerta dentro do diálogo, campos preservados e lista intacta. Cancelar e Escape não devem salvar.
 - Criar receita e despesa em Transações: conferir que somente as categorias compatíveis aparecem. Trocar o tipo deve limpar a categoria sem selecionar outra, inclusive ao editar. Sem categorias do tipo escolhido, conferir orientação e link para Categorias, sem aceitar envio inválido. O link da edição deve informar que o rascunho será descartado.
-- Voltar a Categorias: conferir contagens. Renomear categoria vinculada e verificar o nome novo na tabela, nos cartões móveis e nas últimas transações de Início, sem alteração dos valores, totais, datas ou ordem.
+- Voltar a Categorias: conferir contagens. Renomear categoria vinculada e verificar o nome novo na lista de Transações e nas últimas transações de Início, sem alteração dos valores, totais, datas ou ordem.
 - Em categoria vinculada, conferir tipo desabilitado com explicação. Ao abrir Excluir, conferir quantidade de vínculos, orientação de reclassificação e confirmação desabilitada, sem remoção de transações.
 - Reclassificar uma transação para outra categoria do mesmo tipo e conferir atualização das duas contagens. Excluir categoria agora sem vínculos: cancelar deve preservar; confirmar deve remover somente a categoria. Repetir com o último item para conferir estado vazio e foco no título da lista após remoção do acionador.
 - Conferir nomes acessíveis Editar/Excluir incluindo nome e tipo da categoria, Tab/Shift+Tab, Enter/Espaço, foco visível, foco inicial no Nome ao editar e em Cancelar ao excluir, Escape, contenção e retorno de foco MUI. Conferir anúncio de erros por leitor de tela.
-- Repetir nos temas claro/escuro, em 320, 375, 768, 1024 e 1440 px, transições de breakpoints e zoom de 200%. Usar nomes extensos, sem espaços, tanto na lista quanto nas opções do seletor. Conferir quebra de texto e ausência de rolagem horizontal da página ou sobreposição de controles.
-- Conferir contraste composto de texto normal (4,5:1), texto grande/controles essenciais (3:1), alvos de ação de pelo menos 44 px e fallback opaco ao desativar `@supports`. Categorias deve ter dois painéis com blur de 8 px, sem filtros internos ou animações novas.
+- Repetir nos temas claro/escuro, em 320, 375, 768, 1024, 1440 e 1920 px, transições de breakpoints e zoom de 200%. Usar nomes extensos, sem espaços, tanto na lista quanto nas opções do seletor. Conferir quebra de texto e ausência de rolagem horizontal da página ou sobreposição de controles.
+- Conferir contraste composto de texto normal (4,5:1), texto grande/controles essenciais (3:1), alvos de ação de pelo menos 44 px e fallback opaco ao desativar `@supports`. Categorias deve ter três superfícies independentes com blur de 8 px e sem filtros internos. Repetir a seleção com movimento reduzido.
 - Sair e entrar novamente na mesma conta e recarregar. As categorias devem reaparecer e as transações em memória devem iniciar vazias. Preferência de tema continua independente. Usar apenas dados fictícios.
 
 ## Acesso e cadastro com Supabase
