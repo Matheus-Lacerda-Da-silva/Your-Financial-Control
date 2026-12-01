@@ -2,7 +2,7 @@
 
 ## Direção atual do MVP
 
-As telas públicas de login e cadastro compartilham a identidade de autenticação do YFC, com ondas esmeralda, superfícies translúcidas e adaptação para o tema claro. Os formulários continuam integrados ao Supabase Auth. O usuário concluiu a validação manual e aprovou o redesign nos dois temas. A próxima etapa é aplicar a identidade aprovada ao dashboard e ao layout principal, incluindo a sidebar. Veja [[01 - Arquitetura]] e o [registro da validação visual](../frontend/VALIDACAO_VISUAL.md).
+As telas públicas de login e cadastro compartilham a identidade de autenticação do YFC, com ondas esmeralda, superfícies translúcidas e adaptação para o tema claro. Os formulários continuam integrados ao Supabase Auth. O usuário concluiu a validação manual e aprovou o redesign nos dois temas. O usuário também aprovou o redesign do dashboard e do layout principal, incluindo a sidebar, após validação manual no navegador. A próxima etapa proposta é refinar visualmente Transações, depois Categorias e Metas. Veja [[04 - Roadmap]], [[01 - Arquitetura]] e o [registro da validação visual](../frontend/VALIDACAO_VISUAL.md).
 
 O Your Financial Control é um projeto de portfólio Full Stack Júnior. O frontend usa Supabase Auth e confirma a identidade em uma rota protegida da API Hono. As categorias são persistidas por conta no PostgreSQL. O CRUD foi validado no React com a API Hono no ambiente de desenvolvimento. Transações, metas e aportes ficam em memória. Consulte [[01 - Arquitetura]] e [[04 - Roadmap]].
 
@@ -47,7 +47,7 @@ O projeto está em estágio inicial e será desenvolvido progressivamente. A pri
 
 - Evoluir incrementalmente, reutilizando componentes e padrões existentes antes de introduzir novas abstrações ou reescrever telas.
 - Priorizar responsividade, navegação por teclado, foco visível, legibilidade e acessibilidade em cada entrega.
-- Preservar como referências oficiais o fundo `fundo-yfc-ondas.webp`, o componente `FundoYFC`, a paleta de cinza/grafite e verde esmeralda nos dois temas, os efeitos de iluminação e a variante `acesso` de `SuperficieVidro`.
+- Preservar como referências oficiais o fundo `fundo-yfc-ondas.webp`, o componente `FundoYFC`, a paleta de cinza/grafite e verde esmeralda nos dois temas, os efeitos de iluminação e as variantes `acesso` e `painel` de `SuperficieVidro`. No layout autenticado, a iluminação ligada à rolagem e a sidebar flutuante integram esse padrão.
 - Aplicar transparência e desfoque somente quando preservarem contraste e leitura, especialmente de valores financeiros, campos e mensagens. Prever superfícies opacas quando necessário e não depender apenas de cor para comunicar receita, despesa ou erro.
 
 Em 2026-11-10, a primeira aplicação dessa direção foi implementada em Início: tokens tipados `theme.glass`, superfícies translúcidas com fallback opaco e cartões de resumo reutilizáveis. Em 2026-11-11, Transações passou a reutilizar `SuperficieVidro` nos painéis de cadastro e histórico, com refinamentos de tabela, cartões móveis e diálogos. Tema e superfície compartilhada não foram alterados nessa extensão. A validação visual no navegador e a aprovação visual de Transações continuam pendentes; a evolução deve permanecer gradual nos dois temas e em diferentes tamanhos de tela.

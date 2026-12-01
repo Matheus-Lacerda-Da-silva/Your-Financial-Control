@@ -1,5 +1,11 @@
 # Diário de Desenvolvimento
 
+## 2026-12-01 — Aprovação do redesign do dashboard e do layout principal
+
+A Visão geral adotou as ondas oficiais do YFC e superfícies translúcidas nos dois temas. O halo acompanha a rolagem real e permanece à esquerda com movimento reduzido ou sem rolagem. A sidebar desktop passou a flutuar com margem de 20 px e ações de tema e saída no rodapé. No mobile, as ações ficam no menu temporário. Os cartões e estados vazios ficaram mais compactos. Seções, dados, ações e regras financeiras foram preservados.
+
+O usuário concluiu o checklist manual no navegador e aprovou a etapa. No encerramento, passaram os 68 testes do frontend, o lint e o build com TypeScript. O [registro da validação visual](../frontend/VALIDACAO_VISUAL.md) documenta os resultados manuais e o ensaio automatizado anterior com mocks. A próxima etapa proposta está em [[04 - Roadmap]].
+
 ## 2026-12-01 — Aprovação do redesign da autenticação
 
 O usuário concluiu a validação manual e aprovou login e cadastro nos temas claro e escuro, responsividade móvel, funcionamento dos formulários e fidelidade à referência visual. A iluminação avançou da esquerda para a direita ao abrir o cadastro e fez o percurso inverso no retorno ao login.
@@ -8,7 +14,7 @@ O fundo `fundo-yfc-ondas.webp` integra a identidade visual oficial do YFC. O com
 
 Verificações do frontend nesta atualização: 68 testes passaram, assim como lint e build com TypeScript. O Vite emitiu um aviso de chunk acima de 500 kB. Os resultados manuais e as verificações automatizadas de navegador registradas anteriormente estão no [registro da validação visual](../frontend/VALIDACAO_VISUAL.md).
 
-A próxima etapa é aplicar a identidade ao dashboard e ao layout principal, incluindo a sidebar. Ver [[04 - Roadmap]].
+A etapa seguinte aplicou a identidade ao dashboard e ao layout principal, incluindo a sidebar. Ver [[04 - Roadmap]].
 
 ## 2026-11-28 — Integração de categorias concluída
 

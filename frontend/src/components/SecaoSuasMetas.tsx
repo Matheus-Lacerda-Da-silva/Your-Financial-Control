@@ -18,9 +18,9 @@ export default function SecaoSuasMetas({ metas, aportes, hoje }: SecaoSuasMetasP
   const tituloId = useId()
 
   return (
-    <SuperficieVidro component="section" aria-labelledby={tituloId}>
+    <SuperficieVidro aparencia="painel" component="section" aria-labelledby={tituloId}>
       <CardContent>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 1.5 }}>
           <Box sx={{ minWidth: 0 }}>
             <Typography id={tituloId} variant="h6" component="h2">Suas metas</Typography>
             <Typography variant="body2" color="text.secondary">Acompanhe o progresso dos seus objetivos. Até quatro metas na ordem de cadastro.</Typography>
@@ -28,8 +28,8 @@ export default function SecaoSuasMetas({ metas, aportes, hoje }: SecaoSuasMetasP
           <Button component={Link} to="/metas" endIcon={<ArrowForward />} sx={{ minHeight: 44 }}>Ver todas as metas</Button>
         </Stack>
         {metas.length === 0 ? (
-          <Box sx={{ textAlign: 'center', py: { xs: 3, sm: 5 }, px: 1, maxWidth: 440, mx: 'auto' }}>
-            <FlagOutlined aria-hidden="true" sx={{ fontSize: 40, color: 'primary.main', mb: 2 }} />
+          <Box sx={{ textAlign: 'center', py: 1, px: 1, maxWidth: 440, mx: 'auto' }}>
+            <FlagOutlined aria-hidden="true" sx={{ fontSize: 28, color: 'primary.main', mb: 1 }} />
             <Typography component="h3" variant="h6">Você ainda não tem metas</Typography>
             <Typography color="text.secondary" sx={{ mt: 1 }}>Acesse “Ver todas as metas” e use “Nova meta” para definir seu objetivo, prazo e valor já guardado.</Typography>
           </Box>

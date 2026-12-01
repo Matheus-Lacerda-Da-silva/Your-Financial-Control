@@ -25,14 +25,14 @@ export default function SecaoEvolucaoMetas({ metas, aportes, hoje }: Props) {
     try { resultado = agregarEvolucaoMeta(selecionada, aportes, hoje) } catch { /* Não mostrar resultados parciais. */ }
   }
 
-  return <SuperficieVidro component="section" aria-labelledby={`${id}-titulo`}>
+  return <SuperficieVidro aparencia="painel" component="section" aria-labelledby={`${id}-titulo`}>
     <CardContent>
       <Stack spacing={2.5}>
         <Box>
           <Typography id={`${id}-titulo`} component="h2" variant="h6">Evolução das metas</Typography>
           <Typography color="text.secondary" variant="body2">Compare o planejamento acumulado com os valores guardados. Aportes não compõem receitas, despesas ou saldo.</Typography>
         </Box>
-        {!selecionada ? <Box sx={{ textAlign: 'center', py: 3 }}>
+        {!selecionada ? <Box sx={{ textAlign: 'center', py: 1 }}>
           <Typography component="h3" variant="h6">Você ainda não tem metas</Typography>
           <Typography color="text.secondary" sx={{ my: 2 }}>Crie uma meta para acompanhar sua evolução mensal.</Typography>
           <Button component={Link} to="/metas" variant="outlined">Ver metas</Button>

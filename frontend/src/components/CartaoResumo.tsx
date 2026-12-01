@@ -13,10 +13,10 @@ type Props = {
 }
 
 export default function CartaoResumo({ titulo, valor, detalhe, icone: Icone, cor, destaque = false }: Props) {
-  return <SuperficieVidro sx={tema => ({
+  return <SuperficieVidro aparencia="painel" sx={tema => ({
     gridColumn: { sm: destaque ? '1 / -1' : 'auto', lg: 'auto' },
     ...(destaque ? {
-      borderTop: `3px solid ${tema.glass.destaque}`,
+      borderColor: tema.acesso.destaque,
       backgroundImage: tema.glass.iluminacao,
       boxShadow: `${tema.glass.luzInterna}, ${tema.glass.sombraDestaque}`,
     } : {}),
@@ -26,7 +26,7 @@ export default function CartaoResumo({ titulo, valor, detalhe, icone: Icone, cor
         <Typography variant="subtitle2" component="h2">{titulo}</Typography>
         <Box sx={{ p: 1, display: 'flex', borderRadius: 2, bgcolor: 'action.hover', color: cor }}><Icone aria-hidden="true" /></Box>
       </Stack>
-      <Typography color={destaque && valor < 0 ? 'error.main' : 'text.primary'} sx={{ my: 2, fontSize: destaque ? 'clamp(2rem, 3.2vw, 2.6rem)' : 'clamp(1.8rem, 3vw, 2.4rem)', fontWeight: 750, lineHeight: 1.2, overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }}>{formatarMoeda(valor)}</Typography>
+      <Typography color={destaque && valor < 0 ? 'error.main' : 'text.primary'} sx={{ my: 1, fontSize: destaque ? 'clamp(2rem, 3.2vw, 2.6rem)' : 'clamp(1.8rem, 3vw, 2.4rem)', fontWeight: 750, lineHeight: 1.2, overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }}>{formatarMoeda(valor)}</Typography>
       <Typography variant="body2" color="text.secondary">{detalhe}</Typography>
     </CardContent>
   </SuperficieVidro>

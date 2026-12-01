@@ -30,7 +30,7 @@ export default function SecaoEvolucaoFinanceira({ transacoes, hoje }: Props) {
   ] as const
   const periodo = meses.length ? `${rotuloMes(meses[0].competencia)} a ${rotuloMes(meses[5].competencia)}` : ''
 
-  return <SuperficieVidro component="section" aria-labelledby={`${id}-titulo`}>
+  return <SuperficieVidro aparencia="painel" component="section" aria-labelledby={`${id}-titulo`}>
     <CardContent>
       <Typography id={`${id}-titulo`} variant="h6" component="h2">Evolução financeira</Typography>
       <Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>
@@ -50,7 +50,7 @@ export default function SecaoEvolucaoFinanceira({ transacoes, hoje }: Props) {
             <Typography variant="body2">{serie.nome} — {serie.tracejada ? 'tracejada, quadrados' : 'contínua, círculos'}</Typography>
           </Stack>)}
         </Stack>
-        {resultado.quantidadeMovimentacoes === 0 ? <Box sx={{ py: 3, textAlign: 'center' }}>
+        {resultado.quantidadeMovimentacoes === 0 ? <Box sx={{ py: 1, textAlign: 'center' }}>
           <Typography component="h3" variant="subtitle1">Nenhuma movimentação neste período</Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }}>Os seis meses estão zerados para as transações com datas válidas.</Typography>
           <Button component={Link} to="/transacoes" variant="outlined">Ver transações</Button>

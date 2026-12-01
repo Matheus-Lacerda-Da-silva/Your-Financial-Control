@@ -1,5 +1,35 @@
 # Validação visual do YFC
 
+## Dashboard e layout principal — redesign de 2026-12-01
+
+**Concluído e aprovado pelo usuário após validação manual no navegador.**
+
+### Validação manual confirmada pelo usuário
+
+- Fundo oficial reutilizado e identidade consistente com login e cadastro, com glassmorphism nos cartões e na sidebar.
+- Iluminação esmeralda acompanhando a rolagem nos dois sentidos. Sidebar flutuante e fixa no desktop, com Tema e Sair na parte inferior.
+- Temas claro e escuro, responsividade móvel e compactação dos espaços aprovados.
+- Dashboard preenchido validado com transações, valores financeiros e gráfico. Checklist manual concluído.
+
+### Verificações automatizadas
+
+- Chrome headless com sessão e API simuladas. A Visão geral foi verificada vazia e com duas transações, uma meta e um aporte criados pela interface. Foram conferidos os valores de receita (R$ 120,50), despesa (R$ 20,25) e saldo (R$ 100,25), além do aporte de R$ 22,40.
+- Os dois temas foram conferidos em 320, 375, 768, 899, 900, 1024, 1440 e 1920 px, nos estados vazio e preenchido. A tabela de evolução da meta foi expandida e a nova altura de rolagem foi reconhecida.
+- O fundo permanece fixo. A iluminação foi conferida no topo, no meio, no fim e na volta. Em Categorias, com altura suficiente para a página caber na viewport, e com movimento reduzido, o halo ficou à esquerda.
+- Foram exercitados menu móvel com Enter e Escape, retorno do foco ao acionador, link de salto, seleção da rota, acesso às quatro páginas, troca de tema e saída. O fallback opaco foi conferido ao remover a regra de suporte ao desfoque durante o ensaio.
+- No painel preenchido, amostras de contraste sobre o fundo composto a 1440 px, no topo, no meio e no fim, ficaram em pelo menos 4,79:1 no texto normal e 4,39:1 nas séries dos gráficos no tema claro. No escuro, os mínimos foram 6,20:1 e 6,62:1, respectivamente. A checagem de 200% foi uma simulação com zoom CSS. Zoom nativo, leitor de tela e auditoria completa dos estados de interação seguem sem resultado específico documentado.
+- A regressão visual do login e cadastro cobriu os dois temas e seis larguras, com a ida e a volta da iluminação verificadas a 1440 px. O login e a saída usaram respostas simuladas.
+- Em uma janela de 320 px com a barra de rolagem clássica do Windows, a largura mínima de 320 px da autenticação já causava rolagem horizontal quando a barra ocupava 15 px. As telas públicas foram conferidas com 320 px úteis. O painel passou também na janela de 320 px com barra clássica.
+- Na reexecução de encerramento, os 68 testes passaram, assim como o lint e o build com TypeScript. O JS principal tem 867,35 kB (253,40 kB gzip), com aviso do Vite acima de 500 kB.
+
+### Roteiro de regressão do painel
+
+1. Comparar Visão geral com login e cadastro nos dois temas. Conferir as ondas, a transparência dos cartões, a diferença discreta do saldo, a seleção da sidebar e a visibilidade dos textos e ícones.
+2. Rolar até o fim e voltar. Confirmar que só o halo se desloca e a sidebar desktop permanece a 20 px das bordas. Repetir com movimento reduzido e em uma página que caiba na viewport.
+3. Conferir 320, 375, 768, 1024, 1440 e 1920 px, além da transição 899/900 px. Aplicar zoom real de 200% no navegador. Verificar foco visível por teclado, menu, Escape, retorno de foco, Tema e Sair.
+4. Em ambiente isolado, conferir o painel vazio e com receita, despesa, meta e aporte. Comparar valores do resumo com gráficos, legendas e tabelas. Abrir o seletor da evolução das metas, expandir a tabela e verificar a rolagem horizontal dentro dela quando necessária.
+5. Revisar o contraste em posições diferentes do halo, em estados de hover, foco, seleção e erro. Conferir os anúncios do menu e das regiões de gráfico e tabela com leitor de tela.
+
 ## Correção de cores SVG — Evolução das metas (2026-11-13)
 
 Falha observada pelo usuário: linhas invisíveis e marcadores pretos sobre grafite, inclusive na referência de meta futura. Causa reproduzida no MUI instalado: `sx` preserva literalmente `stroke: 'text.secondary'` e `fill: 'success.main'`, que não são cores CSS válidas. Sem pintura válida, SVG usa stroke none e fill preto. CSS global não define regras SVG concorrentes. As polylines existem e as coordenadas válidas ficam em x=24..576 (ou 300 para mês único), y=16..184, dentro do viewBox 600x200; marcadores também cabem.
@@ -201,7 +231,7 @@ O fundo `fundo-yfc-ondas.webp` faz parte da identidade visual oficial do YFC. O 
 
 Na verificação local de 2026-12-01, `npm test` passou com 68 testes e zero falhas. `npm run lint` e `npm run build` também passaram, incluindo a compilação TypeScript. O bundle JavaScript principal ficou em 862,51 kB (252,13 kB gzip), com aviso do Vite acima de 500 kB.
 
-A próxima etapa é aplicar a identidade ao dashboard e ao layout principal, incluindo a sidebar.
+O dashboard e o layout principal, incluindo a sidebar, já receberam essa identidade. A sequência de refinamento proposta está no [Roadmap do MVP](../docs/04%20-%20Roadmap.md).
 
 ### Roteiro de regressão e verificações anteriores
 
