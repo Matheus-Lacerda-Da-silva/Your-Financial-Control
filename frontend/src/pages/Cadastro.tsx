@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
-import LayoutAcesso from '../layouts/LayoutAcesso'
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material'
+import EmailOutlined from '@mui/icons-material/EmailOutlined'
+import LockOutlined from '@mui/icons-material/LockOutlined'
+import PersonOutlined from '@mui/icons-material/PersonOutlined'
 import CampoSenha from '../components/CampoSenha'
 import { validarCadastro } from '../utils/validacaoAcesso'
 
@@ -52,23 +53,21 @@ export default function Cadastro({ auth }: { auth: Pick<SupabaseClient['auth'], 
     }
   }
 
-  return <LayoutAcesso>
-    <Typography variant="overline" color="primary.main">COMECE SUA JORNADA</Typography>
-    <Typography variant="h4" component="h1" sx={{ mt: 1 }}>Mais organização para os seus planos</Typography>
-    <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>Preencha seus dados para criar sua conta.</Typography>
+  return <>
+    <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontSize: 'clamp(1.65rem, 2.2vw, 1.9rem)' }}>Crie sua conta</Typography>
+    <Typography sx={{ textAlign: 'center', mt: 1, mb: 3, color: tema => tema.acesso.textoSecundario }}>Preencha seus dados para criar sua conta.</Typography>
     <Stack spacing={2}>
       {mensagemErro && <Alert severity="error">{mensagemErro}</Alert>}
       {aguardandoConfirmacao && <Alert severity="success">Solicitação de cadastro recebida. Confira seu e-mail para confirmar a conta antes de entrar.</Alert>}
       <Box component="form" onSubmit={cadastrar} aria-busy={carregando} noValidate>
-        <Stack spacing={2.5}>
-          <TextField id="nome-cadastro" name="name" label="Seu nome" value={nome} onChange={evento => setNome(evento.target.value)} autoComplete="name" required fullWidth error={enviado && !!erros.nome} helperText={enviado ? erros.nome : undefined} />
-          <TextField id="email-cadastro" name="email" label="E-mail" type="email" value={email} onChange={evento => setEmail(evento.target.value)} autoComplete="email" autoCapitalize="none" required fullWidth error={enviado && !!erros.email} helperText={enviado ? erros.email : undefined} />
-          <CampoSenha id="senha-cadastro" value={senha} onChange={setSenha} autoComplete="new-password" error={enviado && !!erros.senha} helperText={enviado && erros.senha ? erros.senha : 'Use pelo menos 8 caracteres.'} />
-          <CampoSenha id="confirmacao-senha" label="Confirme a senha" value={confirmacao} onChange={setConfirmacao} autoComplete="new-password" error={enviado && !!erros.confirmacao} helperText={enviado ? erros.confirmacao : undefined} />
+        <Stack spacing={2}>
+          <TextField id="nome-cadastro" slotProps={{ input: { startAdornment: <InputAdornment position="start"><PersonOutlined aria-hidden="true" /></InputAdornment> } }} name="name" label="Seu nome" value={nome} onChange={evento => setNome(evento.target.value)} autoComplete="name" required fullWidth error={enviado && !!erros.nome} helperText={enviado ? erros.nome : undefined} />
+          <TextField id="email-cadastro" slotProps={{ input: { startAdornment: <InputAdornment position="start"><EmailOutlined aria-hidden="true" /></InputAdornment> } }} name="email" label="E-mail" type="email" value={email} onChange={evento => setEmail(evento.target.value)} autoComplete="email" autoCapitalize="none" required fullWidth error={enviado && !!erros.email} helperText={enviado ? erros.email : undefined} />
+          <CampoSenha icone={<LockOutlined aria-hidden="true" />} id="senha-cadastro" value={senha} onChange={setSenha} autoComplete="new-password" error={enviado && !!erros.senha} helperText={enviado && erros.senha ? erros.senha : 'Use pelo menos 8 caracteres.'} />
+          <CampoSenha icone={<LockOutlined aria-hidden="true" />} id="confirmacao-senha" label="Confirme a senha" value={confirmacao} onChange={setConfirmacao} autoComplete="new-password" error={enviado && !!erros.confirmacao} helperText={enviado ? erros.confirmacao : undefined} />
           <Button type="submit" variant="contained" size="large" fullWidth loading={carregando}>Criar conta</Button>
         </Stack>
       </Box>
-      <Typography variant="body2" sx={{ textAlign: 'center' }}>Já tem cadastro? <Link component={RouterLink} to="/acesso" sx={{ fontWeight: 700 }}>Ir para acesso</Link></Typography>
     </Stack>
-  </LayoutAcesso>
+  </>
 }

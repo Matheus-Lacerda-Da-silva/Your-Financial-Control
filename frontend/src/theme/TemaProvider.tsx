@@ -17,9 +17,23 @@ type TokensVidro = {
   destaque: string
 }
 
+type TokensAcesso = {
+  base: string
+  grafite: string
+  halo: string
+  texto: string
+  textoSecundario: string
+  superficie: string
+  opaca: string
+  borda: string
+  destaque: string
+  botao: string
+  textoBotao: string
+}
+
 declare module '@mui/material/styles' {
-  interface Theme { glass: TokensVidro }
-  interface ThemeOptions { glass?: TokensVidro }
+  interface Theme { glass: TokensVidro; acesso: TokensAcesso }
+  interface ThemeOptions { glass?: TokensVidro; acesso?: TokensAcesso }
 }
 
 export default function TemaProvider({ children }: { children: ReactNode }) {
@@ -31,6 +45,19 @@ export default function TemaProvider({ children }: { children: ReactNode }) {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
   const tema = useMemo(() => createTheme({
+    acesso: modo === 'dark' ? {
+      base: '#04100E', grafite: '#141A1D', halo: '#007B50',
+      texto: '#F4FAF7', textoSecundario: '#BBCDC5',
+      superficie: 'rgba(13, 24, 24, 0.82)', opaca: '#101B1B',
+      borda: '#55736B', destaque: '#00ED96',
+      botao: 'linear-gradient(#12DE88, #08BA70)', textoBotao: '#061711',
+    } : {
+      base: '#F2F8F5', grafite: '#E1EEE8', halo: '#B9E5D4',
+      texto: '#17332A', textoSecundario: '#456359',
+      superficie: 'rgba(255, 255, 255, 0.90)', opaca: '#FFFFFF',
+      borda: '#778F85', destaque: '#087A54',
+      botao: 'linear-gradient(#087A54, #056344)', textoBotao: '#FFFFFF',
+    },
     glass: {
       superficie: modo === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(31,33,37,0.90)',
       opaca: modo === 'light' ? '#ffffff' : '#1f2125',

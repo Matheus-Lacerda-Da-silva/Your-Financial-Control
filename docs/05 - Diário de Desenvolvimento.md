@@ -1,5 +1,15 @@
 # Diário de Desenvolvimento
 
+## 2026-12-01 — Aprovação do redesign da autenticação
+
+O usuário concluiu a validação manual e aprovou login e cadastro nos temas claro e escuro, responsividade móvel, funcionamento dos formulários e fidelidade à referência visual. A iluminação avançou da esquerda para a direita ao abrir o cadastro e fez o percurso inverso no retorno ao login.
+
+O fundo `fundo-yfc-ondas.webp` integra a identidade visual oficial do YFC. O componente `FundoYFC`, a paleta cinza/grafite e esmeralda, os efeitos de iluminação e a variante `acesso` de `SuperficieVidro` são referências aprovadas.
+
+Verificações do frontend nesta atualização: 68 testes passaram, assim como lint e build com TypeScript. O Vite emitiu um aviso de chunk acima de 500 kB. Os resultados manuais e as verificações automatizadas de navegador registradas anteriormente estão no [registro da validação visual](../frontend/VALIDACAO_VISUAL.md).
+
+A próxima etapa é aplicar a identidade ao dashboard e ao layout principal, incluindo a sidebar. Ver [[04 - Roadmap]].
+
 ## 2026-11-28 — Integração de categorias concluída
 
 O ensaio no Sandbox validou o CRUD real pela Data API direta, pelo Hono em Node e pelo Worker local, incluindo exclusão HTTP `204` sem corpo em ambos os runtimes. Após o ensaio, a migration de categorias foi aplicada no Development e o schema foi exposto na Data API. Os resultados de banco e permissões estão em [[02 - Banco de Dados]].

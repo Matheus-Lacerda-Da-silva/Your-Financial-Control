@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
-import LayoutAcesso from '../layouts/LayoutAcesso'
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material'
+import EmailOutlined from '@mui/icons-material/EmailOutlined'
+import LockOutlined from '@mui/icons-material/LockOutlined'
 import CampoSenha from '../components/CampoSenha'
 import { validarEmail } from '../utils/validacaoAcesso'
 
@@ -39,20 +39,18 @@ export default function Acesso({ auth }: { auth: Pick<SupabaseClient['auth'], 's
     }
   }
 
-  return <LayoutAcesso>
-    <Typography variant="overline" color="primary.main">BEM-VINDO AO YFC</Typography>
-    <Typography variant="h4" component="h1" sx={{ mt: 1 }}>Seu próximo passo começa aqui</Typography>
-    <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>Entre para acompanhar seu controle financeiro.</Typography>
+  return <>
+    <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontSize: 'clamp(1.65rem, 2.2vw, 1.9rem)' }}>Bem-vindo de volta!</Typography>
+    <Typography sx={{ textAlign: 'center', mt: 1, mb: 3, color: tema => tema.acesso.textoSecundario }}>Acesse sua conta para continuar.</Typography>
     <Stack spacing={2}>
       {mensagemErro && <Alert severity="error">{mensagemErro}</Alert>}
       <Box component="form" onSubmit={entrar} aria-busy={carregando} noValidate>
-        <Stack spacing={2.5}>
-          <TextField id="email-acesso" name="email" label="E-mail" type="email" value={email} onChange={evento => setEmail(evento.target.value)} autoComplete="email" autoCapitalize="none" required fullWidth error={enviado && !validarEmail(email)} helperText={enviado && !validarEmail(email) ? 'Informe um e-mail válido.' : undefined} />
-          <CampoSenha id="senha-acesso" value={senha} onChange={setSenha} autoComplete="current-password" error={enviado && !senha.trim()} helperText={enviado && !senha.trim() ? 'Informe sua senha.' : undefined} />
+        <Stack spacing={2}>
+          <TextField id="email-acesso" slotProps={{ input: { startAdornment: <InputAdornment position="start"><EmailOutlined aria-hidden="true" /></InputAdornment> } }} name="email" label="E-mail" type="email" value={email} onChange={evento => setEmail(evento.target.value)} autoComplete="email" autoCapitalize="none" required fullWidth error={enviado && !validarEmail(email)} helperText={enviado && !validarEmail(email) ? 'Informe um e-mail válido.' : undefined} />
+          <CampoSenha icone={<LockOutlined aria-hidden="true" />} id="senha-acesso" value={senha} onChange={setSenha} autoComplete="current-password" error={enviado && !senha.trim()} helperText={enviado && !senha.trim() ? 'Informe sua senha.' : undefined} />
           <Button type="submit" variant="contained" size="large" fullWidth loading={carregando}>Entrar</Button>
         </Stack>
       </Box>
-      <Typography variant="body2" sx={{ textAlign: 'center' }}>Ainda não tem cadastro? <Link component={RouterLink} to="/cadastro" sx={{ fontWeight: 700 }}>Criar cadastro</Link></Typography>
     </Stack>
-  </LayoutAcesso>
+  </>
 }

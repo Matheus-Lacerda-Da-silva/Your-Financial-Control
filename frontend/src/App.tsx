@@ -8,6 +8,10 @@ import { useSessao } from './hooks/useSessao'
 import { supabase } from './services/supabase'
 
 export default function App() {
+  return <BrowserRouter><RotasAplicacao /></BrowserRouter>
+}
+
+function RotasAplicacao() {
   const { sessao, versaoConta, versaoToken } = useSessao()
 
   if (!supabase) {
@@ -19,15 +23,15 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/acesso" element={sessao ? <Navigate to="/" replace /> : <Acesso auth={supabase.auth} />} />
-        <Route path="/cadastro" element={sessao ? <Navigate to="/" replace /> : <Cadastro auth={supabase.auth} />} />
-        <Route path="*" element={sessao
-          ? <Painel key={versaoConta} sessao={sessao} versaoToken={versaoToken} auth={supabase.auth} />
-          : <Navigate to="/acesso" replace />}
-        />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route element={sessao ? <Navigate to="/" replace /> : <LayoutAcesso />}>
+        <Route path="/acesso" element={<Acesso auth={supabase.auth} />} />
+        <Route path="/cadastro" element={<Cadastro auth={supabase.auth} />} />
+      </Route>
+      <Route path="*" element={sessao
+        ? <Painel key={versaoConta} sessao={sessao} versaoToken={versaoToken} auth={supabase.auth} />
+        : <Navigate to="/acesso" replace />}
+      />
+    </Routes>
   )
 }

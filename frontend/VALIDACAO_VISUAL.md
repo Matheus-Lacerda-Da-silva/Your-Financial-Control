@@ -186,6 +186,32 @@ No YFC-Development, o usuário confirmou criação, edição, exclusão, bloquei
 
 ## Acesso e cadastro com Supabase
 
+### Redesign da autenticação — concluído e aprovado em 2026-12-01
+
+O usuário confirmou a validação manual e a fidelidade à referência visual aprovada.
+
+- [x] Login e cadastro no tema escuro.
+- [x] Login e cadastro no tema claro.
+- [x] Iluminação da esquerda para a direita ao abrir o cadastro.
+- [x] Iluminação no sentido inverso ao retornar ao login.
+- [x] Responsividade em dispositivos móveis.
+- [x] Funcionamento dos formulários nos testes manuais.
+
+O fundo `fundo-yfc-ondas.webp` faz parte da identidade visual oficial do YFC. O arquivo, o componente `FundoYFC`, a paleta de cinza/grafite e verde esmeralda nos dois temas, os efeitos de iluminação e a variante de glassmorphism `acesso` de `SuperficieVidro` são as referências aprovadas.
+
+Na verificação local de 2026-12-01, `npm test` passou com 68 testes e zero falhas. `npm run lint` e `npm run build` também passaram, incluindo a compilação TypeScript. O bundle JavaScript principal ficou em 862,51 kB (252,13 kB gzip), com aviso do Vite acima de 500 kB.
+
+A próxima etapa é aplicar a identidade ao dashboard e ao layout principal, incluindo a sidebar.
+
+### Roteiro de regressão e verificações anteriores
+
+
+- Abrir `/acesso` em 1672 × 941 px no tema escuro e comparar com a referência aprovada. Conferir o vale das ondas, os pontos de luz inferiores, a região central escura, o cartão translúcido e a marca oficial. Repetir no cadastro e no tema claro.
+- Abrir `/cadastro` diretamente e recarregar. Alternar para Entrar e voltar para Cadastrar. Usar Voltar e Avançar no navegador e clicar rapidamente entre os links. Conferir a seleção pela URL, a iluminação nos dois sentidos, o cartão e a marca estáveis e apenas um formulário interativo.
+- Ativar movimento reduzido e repetir a alternância. Desabilitar `backdrop-filter` e conferir legibilidade e foco no fallback opaco. Em janelas estreitas e baixas, rolar até os destaques e testar com teclado virtual.
+- Com uma conta de teste no ambiente de desenvolvimento, conferir os estados de envio, credenciais inválidas, cadastro com confirmação por e-mail e entrada imediata quando a configuração permitir. Confirmar a restauração da sessão e a saída.
+- Verificação em Chrome headless no build local. As duas rotas, o histórico, as trocas rápidas, a estabilidade do cartão, a ativação por Enter, os dois temas, o movimento reduzido e a ausência de rolagem horizontal em sete larguras no tema claro passaram. O envio, o erro de credenciais e a confirmação de cadastro foram exercitados com respostas de autenticação interceptadas. A autenticação real foi verificada manualmente, conforme os resultados abaixo. Medição de contraste e zoom seguem no roteiro complementar.
+
 **Resultados confirmados pelo usuário no navegador**
 
 - [x] Cadastro real, recebimento do e-mail e confirmação da conta.
@@ -199,7 +225,7 @@ A primeira tentativa de cadastro apresentou `ERR_NAME_NOT_RESOLVED` porque o fro
 
 Etapa 6 — 59 testes, lint, build e verificação de espaços do Git passaram. O build mantém o aviso sobre o bundle principal acima de 500 kB. O favicon de 32 × 32 px tem 2.225 bytes e canal alfa. Na prévia de 16 × 16 px, a silhueta esmeralda é reconhecível e as letras perdem definição.
 
-Refinamento do painel institucional — Chrome headless verificou 28 combinações de página, tema e largura (320, 375, 768, 899, 900, 1024 e 1440 px). Em 1440 × 900 px, o painel esquerdo mediu 720 × 900 px com o gradiente histórico aplicado, sem fundo opaco nos elementos internos ou pseudo-elementos do painel. A direita mediu o fundo esperado nos dois temas. Acima ou a partir de 900 px, o emblema mediu 80 px. Abaixo disso, o painel ficou oculto e a marca compacta mediu 32 px. A aprovação visual e funcional e os demais itens manuais seguem pendentes.
+Refinamento do painel institucional — Chrome headless verificou 28 combinações de página, tema e largura (320, 375, 768, 899, 900, 1024 e 1440 px). Em 1440 × 900 px, o painel esquerdo mediu 720 × 900 px com o gradiente histórico aplicado, sem fundo opaco nos elementos internos ou pseudo-elementos do painel. A direita mediu o fundo esperado nos dois temas. Acima ou a partir de 900 px, o emblema mediu 80 px. Abaixo disso, o painel ficou oculto e a marca compacta mediu 32 px. Essas medições registram a versão anterior do painel institucional.
 
 - Conferir a marca completa no painel desktop e a compacta no topo móvel. Em 899/900 px e com zoom de 200%, deve aparecer uma única marca e um único alternador de tema. Verificar 320, 375, 768, 1024 e 1440 px nos dois temas. A 200%, usar também janela de 640 px a 100% para chegar a cerca de 320 px efetivos. Rolar até a última ação em janelas baixas e verificar ausência de cortes, sobreposição ou rolagem horizontal a partir de 320 px efetivos.
 - Simular falha do emblema e conferir o fallback no espaço reservado. Comparar os dois temas com Sidebar e cabeçalho móvel, e medir contraste de texto normal (4,5:1), texto grande, foco e indicadores essenciais (3:1). Conferir alvos principais de 44 × 44 px e foco sem recorte.
