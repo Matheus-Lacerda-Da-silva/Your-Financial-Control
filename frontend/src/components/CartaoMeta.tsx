@@ -1,33 +1,78 @@
-import { Box, Button, Chip, LinearProgress, Stack, Typography } from '@mui/material'
+import { Box, Button, CardContent, Chip, IconButton, Stack, Typography } from '@mui/material'
+import { alpha, darken } from '@mui/material/styles'
+import FlagOutlined from '@mui/icons-material/FlagOutlined'
+import EditOutlined from '@mui/icons-material/EditOutlined'
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import SavingsOutlined from '@mui/icons-material/SavingsOutlined'
+import ProgressoMeta from './ProgressoMeta'
+import SuperficieVidro from './SuperficieVidro'
+import { acaoIconeMeta, acaoMeta } from './estilosMeta'
 import type { Aporte, Meta } from '../types/meta'
 import { recomendacaoMeta, resumirMeta } from '../utils/metas'
 import { formatarData, formatarMoeda } from '../utils/formatadores'
+
+const coresSituacao = {
+  Planejada: 'info',
+  'Em andamento': 'primary',
+  Concluída: 'success',
+  'Prazo encerrado': 'warning',
+} as const
 
 export default function CartaoMeta({ meta, aportes, hoje, onDetalhes, onEditar, onExcluir }: {
   meta: Meta; aportes: Aporte[]; hoje: string
   onDetalhes: () => void; onEditar: () => void; onExcluir: () => void
 }) {
   const resumo = resumirMeta(meta, aportes, hoje)
-  return <Box component="article" sx={tema => ({ bgcolor: tema.glass.opaca, border: `1px solid ${tema.glass.borda}`, borderRadius: 3, p: { xs: 2, sm: 3 }, minWidth: 0 })}>
-    <Stack spacing={2}>
-      <Typography component="h2" variant="h6" sx={{ overflowWrap: 'anywhere' }}>{meta.nome}</Typography>
-      <Chip label={resumo.situacao} color={resumo.situacao === 'Concluída' ? 'success' : resumo.situacao === 'Prazo encerrado' ? 'warning' : 'default'} variant="outlined" sx={{ alignSelf: 'flex-start' }} />
-      <Box component="dl" sx={{ m: 0, '& dt': { color: 'text.secondary', typography: 'body2' }, '& dd': { m: 0, mb: 1, fontWeight: 650, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' } }}>
-        <dt>Objetivo</dt><dd>{formatarMoeda(meta.valorObjetivoCentavos)}</dd>
-        <dt>Acumulado</dt><dd>{formatarMoeda(resumo.acumulado)}</dd>
-        <dt>Restante</dt><dd>{formatarMoeda(resumo.restante)}</dd>
-      </Box>
-      <Box>
-        <Typography variant="body2" sx={{ mb: 1 }}>{resumo.percentual.toLocaleString('pt-BR')}% do objetivo</Typography>
-        <LinearProgress variant="determinate" value={resumo.percentual} aria-label={`Progresso da meta ${meta.nome}`} aria-valuetext={`${resumo.percentual.toLocaleString('pt-BR')} por cento`} sx={{ height: 8, borderRadius: 2 }} />
-      </Box>
-      <Typography variant="body2" color="text.secondary">{formatarData(meta.dataInicio)} a {formatarData(meta.dataLimite)}</Typography>
-      <Box><Typography variant="subtitle2">Para guardar agora</Typography><Typography sx={{ overflowWrap: 'anywhere' }}>{resumo.situacao === 'Concluída' ? 'Objetivo alcançado!' : resumo.situacao === 'Prazo encerrado' ? 'Prorrogue o prazo para gerar um novo roteiro.' : recomendacaoMeta(resumo.atualizado)}</Typography></Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        <Button variant="contained" onClick={onDetalhes} aria-label={`Ver detalhes e aportes: ${meta.nome}`} sx={{ minHeight: 44 }}>Detalhes e aportes</Button>
-        <Button onClick={onEditar} aria-label={`Editar meta: ${meta.nome}`} sx={{ minHeight: 44 }}>Editar</Button>
-        <Button color="error" onClick={onExcluir} aria-label={`Excluir meta: ${meta.nome}`} sx={{ minHeight: 44 }}>Excluir</Button>
-      </Box>
-    </Stack>
-  </Box>
+  const recomendacao = resumo.situacao === 'Concluída' ? 'Objetivo alcançado!'
+    : resumo.situacao === 'Prazo encerrado' ? 'Prorrogue o prazo para gerar um novo roteiro.'
+    : recomendacaoMeta(resumo.atualizado)
+
+  return (
+    <SuperficieVidro aparencia="painel" component="article" sx={{ display: 'flex' }}>
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', minWidth: 0 }}>
+        <Stack direction="row" sx={{ alignItems: 'flex-start', gap: 1.25 }}>
+          <Box sx={tema => ({
+            width: 42, height: 42, flexShrink: 0, borderRadius: '12px', display: 'grid', placeItems: 'center',
+            color: tema.acesso.destaque, bgcolor: alpha(tema.acesso.destaque, 0.14),
+          })}><FlagOutlined aria-hidden="true" /></Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography component="h2" variant="h6" sx={{ overflowWrap: 'anywhere', mb: 0.5 }}>{meta.nome}</Typography>
+            <Chip size="small" label={resumo.situacao} color={coresSituacao[resumo.situacao]}
+              variant={resumo.situacao === 'Concluída' ? 'filled' : 'outlined'}
+              sx={tema => ({
+                '&.MuiChip-outlined': {
+                  color: tema.palette.mode === 'light' ? darken(tema.palette[coresSituacao[resumo.situacao]].main, 0.30) : undefined,
+                },
+              })} />
+          </Box>
+        </Stack>
+        <ProgressoMeta nome={meta.nome} acumulado={resumo.acumulado} objetivo={meta.valorObjetivoCentavos} percentual={resumo.percentual} />
+        <Box component="dl" sx={{
+          m: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5,
+          '& dt': { color: 'text.secondary', typography: 'body2' },
+          '& dd': { m: 0, fontWeight: 700, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' },
+        }}>
+          <Box><dt>Restante</dt><dd>{formatarMoeda(resumo.restante)}</dd></Box>
+          <Box><dt>Prazo final</dt><dd>{formatarData(meta.dataLimite)}</dd></Box>
+        </Box>
+        <Typography variant="body2" color="text.secondary">Início em {formatarData(meta.dataInicio)}</Typography>
+        <Stack direction="row" sx={tema => ({
+          alignItems: 'center', gap: 1.25, p: 1.5, borderRadius: '12px', bgcolor: alpha(tema.acesso.destaque, 0.11),
+        })}>
+          <SavingsOutlined aria-hidden="true" sx={tema => ({ color: tema.acesso.destaque })} />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="subtitle2">Para guardar agora</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{recomendacao}</Typography>
+          </Box>
+        </Stack>
+        <Box sx={{ mt: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+          <Button variant="contained" onClick={onDetalhes} aria-label={`Ver detalhes e aportes: ${meta.nome}`} sx={acaoMeta}>Detalhes e aportes</Button>
+          <Stack direction="row" spacing={0.5}>
+            <IconButton color="primary" onClick={onEditar} aria-label={`Editar meta: ${meta.nome}`} sx={acaoIconeMeta}><EditOutlined /></IconButton>
+            <IconButton color="error" onClick={onExcluir} aria-label={`Excluir meta: ${meta.nome}`} sx={acaoIconeMeta}><DeleteOutlined /></IconButton>
+          </Stack>
+        </Box>
+      </CardContent>
+    </SuperficieVidro>
+  )
 }

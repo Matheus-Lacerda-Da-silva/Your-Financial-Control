@@ -5,6 +5,7 @@ import type { Meta } from '../types/meta'
 import type { AcaoMetas } from '../utils/estadoMetas'
 import { centavosParaEntrada, converterParaCentavos } from '../utils/dinheiro'
 import { criarIdMeta } from '../utils/metas'
+import { acaoMeta, camposMeta, superficieDialogoMeta } from './estilosMeta'
 
 export default function FormularioMeta({ meta, hoje, onExecutar, onFechar }: {
   meta: Meta | null; hoje: string; onExecutar: (acao: AcaoMetas) => string | null; onFechar: () => void
@@ -29,12 +30,12 @@ export default function FormularioMeta({ meta, hoje, onExecutar, onFechar }: {
       onFechar()
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar a meta.') }
   }
-  return <Dialog open onClose={onFechar} fullWidth maxWidth="sm" aria-labelledby="titulo-formulario-meta">
+  return <Dialog open onClose={onFechar} fullWidth maxWidth="sm" aria-labelledby="titulo-formulario-meta" slotProps={{ paper: { sx: superficieDialogoMeta } }}>
     <DialogTitle id="titulo-formulario-meta">{meta ? 'Editar meta' : 'Nova meta'}</DialogTitle>
     <Box component="form" onSubmit={salvar} noValidate sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {erro && <Alert severity="error" sx={{ mx: 3, mb: 2 }}>{erro}</Alert>}
-      <DialogContent>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, pt: 1 }}>
+      <DialogContent dividers sx={camposMeta}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2, pt: 0.5 }}>
           <TextField autoFocus required label="Nome da meta" value={nome} onChange={e => setNome(e.target.value)} sx={{ gridColumn: '1 / -1' }} />
           <TextField required label="Objetivo (R$)" type="number" value={objetivo} onChange={e => setObjetivo(e.target.value)} slotProps={{ htmlInput: { min: '0.01', step: '0.01' } }} />
           <TextField required label="Reserva inicial (R$)" type="number" disabled={!!meta} value={inicial} onChange={e => setInicial(e.target.value)} helperText={meta ? 'A reserva inicial é preservada na edição.' : 'Pode ser zero.'} slotProps={{ htmlInput: { min: 0, step: '0.01' } }} />
@@ -43,7 +44,7 @@ export default function FormularioMeta({ meta, hoje, onExecutar, onFechar }: {
         </Box>
         <Alert severity="info" sx={{ mt: 2 }}>O planejamento considera os meses de início e término por inteiro, sem proporção por dias. Limite de 120 meses. Aportes existentes serão preservados.</Alert>
       </DialogContent>
-      <DialogActions><Button onClick={onFechar}>Cancelar</Button><Button variant="contained" type="submit">Salvar meta</Button></DialogActions>
+      <DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap' }}><Button onClick={onFechar}>Cancelar</Button><Button variant="contained" type="submit" sx={acaoMeta}>Salvar meta</Button></DialogActions>
     </Box>
   </Dialog>
 }

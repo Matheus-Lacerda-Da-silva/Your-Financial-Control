@@ -1,5 +1,11 @@
 # Diário de Desenvolvimento
 
+## 2026-12-01 — Aprovação de Metas e encerramento do redesign visual
+
+A página passou a usar cartões de vidro independentes com ícone padrão, situação, saldo acumulado, progresso e recomendação mensal. Os diálogos de cadastro, edição e detalhes receberam o acabamento do YFC. O histórico de aportes usa linhas compactas com valor, data e exclusão. Cálculos em centavos, validações e estado em memória foram preservados.
+
+68 testes passaram, assim como lint e build com TypeScript. O [registro de validação](../frontend/VALIDACAO_VISUAL.md) reúne os resultados técnicos e o roteiro manual. O usuário aprovou Metas nos temas claro e escuro após executar os 18 itens do checklist manual. Os fluxos de criação, edição, exclusão, registro de aportes, progresso e planejamento mensal passaram. A aprovação encerra o redesign de Login, Cadastro, Visão geral, Transações, Categorias e Metas. A integração financeira com o backend e o Supabase volta a ser a próxima fase do MVP, conforme [[04 - Roadmap]]. A otimização do bundle e a auditoria completa de acessibilidade continuam pendentes.
+
 ## 2026-12-01 — Redesign de Categorias concluído e aprovado
 
 Categorias passou a usar três painéis de vidro independentes, com Receita e Despesa agrupadas em listas responsivas e contadores derivados do catálogo confirmado. O seletor de tipo de cadastro foi extraído de Transações e compartilhado. Validação, CRUD, vínculos e reconciliação permanecem sob o fluxo existente.

@@ -98,9 +98,21 @@ Usar somente dados fictícios. Este roteiro não comprova execução no navegado
 Verificações executadas: 44 testes aprovados, TypeScript e build aprovados; lint bloqueado no carregamento da dependência scope-manager. Aparência, contraste medido, leitor de tela, atualização diária e interação aguardam execução e aprovação visual/funcional.
 
 
-## Metas — entrega de 2026-11-12 (pendente de execução e aprovação)
+## Metas — redesign de 2026-12-01
 
-Usar somente dados fictícios. Os itens abaixo são roteiro, não comprovação de validação no navegador.
+**Concluído e aprovado.** O usuário validou o visual nos temas claro e escuro e confirmou a execução bem-sucedida dos 18 itens do checklist manual de Metas, incluindo criação, edição, exclusão, registro de aportes, atualização do progresso e planejamento mensal. A aprovação encerra o redesign de Login, Cadastro, Visão geral, Transações, Categorias e Metas.
+
+### Verificações técnicas
+
+- No encerramento, 68 testes, lint, build com TypeScript e `git diff --check` passaram. O Vite manteve o aviso de bundle acima de 500 kB. A otimização do bundle segue pendente.
+- O Chrome headless usou sessão e API simuladas e dados fictícios. Foram verificadas 40 combinações dos estados vazio e preenchido em ambos os temas, entre 320 e 1920 px, incluindo 599/600 e 899/900 px. Nos estados preenchidos, criação e detalhes foram abertos em cada combinação. Passaram também nomes extensos, valores elevados, um roteiro de 120 meses e o fallback opaco dos cartões.
+- Passaram criação, edição e exclusão de metas, cadastro e exclusão de aportes, recusas de dados inválidos, foco após fechar e excluir, navegação nas demais páginas e movimento reduzido. O teste confirmou os quatro estados com relógio isolado, 99,99% com um centavo restante e 100% com reserva integral. Ao registrar e excluir aporte, o planejamento restante mudou e voltou ao valor anterior, a referência se manteve e o saldo e a transação de controle foram preservados.
+- A amostra de contraste do texto da página a 1440 px teve mínimos de 4,83:1 no claro e 6,15:1 no escuro. O zoom de 200% foi simulado via CSS. Zoom nativo, leitor de tela e auditoria completa de acessibilidade ainda dependem de validação manual.
+- Seis capturas locais em 1440 × 1080 mostram a página com metas de 40% e 20% e os diálogos de criação e detalhes. As capturas estão em `frontend/dist/validacao-metas/`.
+
+### Roteiro manual
+
+Usar somente dados fictícios. Confira os temas claro e escuro em 320, 375, 768, 1024, 1440 e 1920 px e com zoom nativo de 200%. Verifique a hierarquia do card, a leitura dos quatro estados, a rolagem interna dos modais e o progresso aumentando e diminuindo com e sem movimento reduzido.
 
 - Entrar com a conta de teste, acessar Metas pela sidebar e diretamente `/metas`. Sem sessão, conferir o redirecionamento ao acesso. Conferir item ativo e fechamento do menu móvel.
 - Conferir estado vazio. Criar Viagem, objetivo R$ 12.000, reserva zero, 01/01/2027–31/12/2027: referência deve mostrar 12 meses de R$ 1.000. Se a data atual já ultrapassou o prazo, usar outro ano futuro.
