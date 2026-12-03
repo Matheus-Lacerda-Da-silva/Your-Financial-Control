@@ -1,5 +1,17 @@
 # Banco de Dados
 
+## Metas e Aportes — Sandbox e Development
+
+A migration `20261203010000` foi aplicada no Sandbox após dry-run e aprovada para o Development (`xafkkoefujdkzgvxkuwu`). No Development, o dry-run indicou somente essa migration. O histórico final contém `20261124000000`, `20261125000000`, `20261203000000` e `20261203010000`.
+
+O verificador SQL passou no Development e a consulta posterior confirmou a reversão das fixtures. O catálogo confirmou RLS ativa, quatro políticas para `authenticated` em Metas, três em Aportes e nenhum acesso efetivo de `anon`. A Data API real bloqueou leitura anônima, gravou e leu uma meta de 12.345 centavos e um aporte de 2.345 centavos, recusou alteração da reserva inicial e confirmou a exclusão individual. A limpeza atingiu somente a conta e os registros sintéticos.
+
+No Sandbox, a Data API real confirmou isolamento entre duas contas, limites, datas, exclusão em cascata e proteção dos campos gerenciados. Hono e o serviço do frontend leram registros persistidos em novo login, recalcularam progresso e planejamento após exclusão de aporte e preservaram o saldo de Transações. Os testes automatizados de navegador e Worker usaram respostas simuladas. Depois, o usuário aprovou a persistência de Metas e Aportes após 13 testes manuais no navegador conectado ao Supabase Development real. As quatro migrations estão aplicadas e validadas nos dois ambientes.
+
+A migration `20261203010000_protege_metas_aportes.sql` habilita CRUD próprio em `metas` e leitura, inserção e exclusão próprias em `aportes`. Os grants de edição de metas abrangem nome, objetivo e prazo. UUID, proprietário, ordem, reserva inicial e início são protegidos conforme a operação. A FK composta preserva a propriedade e propaga a exclusão da meta aos aportes.
+
+Um gatilho usa bloqueio consultivo transacional por meta e lê o estado após adquirir o bloqueio em `READ COMMITTED`. A conferência verifica o objetivo contra reserva mais aportes e verifica as datas contra o início, o prazo e o dia de São Paulo. A implementação usa as tabelas existentes e soma exata em centavos. Os testes SQL locais incluem papéis, cascata, duas inserções concorrentes e edição de objetivo concorrente com inserção.
+
 ## Migration de transações aplicada no Sandbox e no Development — 2026-12-03
 
 A Supabase CLI 2.116.0 confirmou o vínculo com o Development (`xafkkoefujdkzgvxkuwu`). O dry-run listou somente `20261203000000_protege_crud_transacoes.sql`. A aplicação foi concluída e o histórico confirmou `20261124000000`, `20261125000000` e `20261203000000`.
@@ -92,4 +104,4 @@ O tipo armazenado é `TransacaoRegistrada`, um contrato TypeScript, não uma tab
 
 ## Decisões pendentes
 
-A integração de metas e aportes com o banco, a política de retenção/exclusão e os testes de backup e restauração seguem pendentes. Consulte [[03 - Regras Financeiras]].
+A política de retenção/exclusão e os testes de backup e restauração seguem pendentes. Consulte [[03 - Regras Financeiras]].

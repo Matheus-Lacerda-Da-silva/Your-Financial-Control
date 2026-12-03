@@ -22,3 +22,10 @@ export function listarMeses(inicio: string, fim: string): string[] {
     return `${String(Math.floor(atual / 12)).padStart(4, '0')}-${String(atual % 12 + 1).padStart(2, '0')}`
   })
 }
+export function dataCivilMetas(agora = new Date()) {
+  const partes = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(agora)
+  const parte = (tipo: Intl.DateTimeFormatPartTypes) => partes.find(item => item.type === tipo)?.value
+  return `${parte('year')}-${parte('month')}-${parte('day')}`
+}

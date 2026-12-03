@@ -7,14 +7,14 @@ import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import ProgressoMeta from './ProgressoMeta'
 import { acaoIconeMeta, acaoMeta, camposMeta, superficieDialogoMeta } from './estilosMeta'
 import type { Aporte, Meta } from '../types/meta'
-import type { AcaoMetas } from '../utils/estadoMetas'
+import type { ExecutarMeta } from '../services/metasApi'
 import { criarIdMeta, resumirMeta } from '../utils/metas'
 import { converterParaCentavos } from '../utils/dinheiro'
 import { formatarData, formatarMoeda } from '../utils/formatadores'
 import RoteiroMensalMeta from './RoteiroMensalMeta'
 
-export default function DetalhesMeta({ meta, aportes, hoje, onExecutar, onFechar }: {
-  meta: Meta; aportes: Aporte[]; hoje: string; onExecutar: (acao: AcaoMetas) => string | null; onFechar: () => void
+export default function DetalhesMeta({ meta, aportes, hoje, onExecutar, onFechar, bloqueada, gravando }: {
+  meta: Meta; aportes: Aporte[]; hoje: string; onExecutar: ExecutarMeta; onFechar: () => void; bloqueada: boolean; gravando: boolean
 }) {
   const [valor, setValor] = useState('')
   const [data, setData] = useState<string | null>(null)
@@ -27,16 +27,17 @@ export default function DetalhesMeta({ meta, aportes, hoje, onExecutar, onFechar
   const resumo = resumirMeta(meta, aportes, hoje)
   const historico = aportes.filter(a => a.metaId === meta.id).map((aporte, indice) => ({ aporte, indice }))
     .sort((a, b) => b.aporte.data.localeCompare(a.aporte.data) || b.indice - a.indice)
-  const registrar = (evento: FormEvent<HTMLFormElement>) => {
+  const registrar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault()
+    if (bloqueada) return
     try {
-      const erro = onExecutar({ tipo: 'aportar', aporte: { id: criarIdMeta(), metaId: meta.id, valorCentavos: converterParaCentavos(valor), data: data ?? hoje }, hoje })
+      const erro = await onExecutar({ tipo: 'aportar', aporte: { id: criarIdMeta(), metaId: meta.id, valorCentavos: converterParaCentavos(valor), data: data ?? hoje }, hoje })
       if (erro) { setAviso({ texto: erro, erro: true }); return }
       setValor(''); setData(null); setAviso({ texto: 'Aporte registrado. Progresso e planejamento restante atualizados.', erro: false })
     } catch (falha) { setAviso({ texto: falha instanceof Error ? falha.message : 'Aporte inválido.', erro: true }) }
   }
   return <>
-    <Dialog open onClose={onFechar} fullWidth fullScreen={celular} maxWidth="md" aria-labelledby="titulo-detalhes-meta" slotProps={{ paper: { sx: superficieDialogoMeta } }}>
+    <Dialog open onClose={() => { if (!gravando) onFechar() }} fullWidth fullScreen={celular} maxWidth="md" aria-labelledby="titulo-detalhes-meta" slotProps={{ paper: { sx: superficieDialogoMeta } }}>
       <DialogTitle id="titulo-detalhes-meta" sx={{ overflowWrap: 'anywhere' }}>{meta.nome}</DialogTitle>
       <DialogContent dividers>
         <Stack spacing={2.5}>
@@ -71,7 +72,7 @@ export default function DetalhesMeta({ meta, aportes, hoje, onExecutar, onFechar
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, minmax(0, 1fr)) auto' }, gap: 2 }}>
               <TextField label="Valor do aporte (R$)" type="number" required value={valor} onChange={e => setValor(e.target.value)} disabled={resumo.restante === 0} slotProps={{ htmlInput: { min: '0.01', step: '0.01' } }} helperText="O aporte não pode ultrapassar o restante." />
               <TextField label="Data do aporte" type="date" required value={data ?? hoje} onChange={e => setData(e.target.value)} disabled={resumo.restante === 0} slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: meta.dataInicio, max: hoje < meta.dataLimite ? hoje : meta.dataLimite } }} helperText="Data real, dentro do período e até hoje." />
-              <Button type="submit" variant="contained" disabled={resumo.restante === 0} sx={[acaoMeta, { minHeight: 52, alignSelf: 'start', justifySelf: { xs: 'stretch', sm: 'start' } }]}>Registrar aporte</Button>
+              <Button type="submit" variant="contained" disabled={bloqueada || resumo.restante === 0} sx={[acaoMeta, { minHeight: 52, alignSelf: 'start', justifySelf: { xs: 'stretch', sm: 'start' } }]}>Registrar aporte</Button>
             </Box>
             {resumo.situacao === 'Prazo encerrado' && <Typography color="text.secondary" sx={{ mt: 2 }}>Você pode registrar um aporte ocorrido até o prazo final. Para aportes posteriores, edite e prorrogue a meta.</Typography>}
           </Box>
@@ -99,9 +100,9 @@ export default function DetalhesMeta({ meta, aportes, hoje, onExecutar, onFechar
           <Alert severity="info">Os aportes são registros independentes: não alteram receitas, despesas, saldo ou histórico de transações. Não há rendimentos, juros ou inflação.</Alert>
         </Stack>
       </DialogContent>
-      <DialogActions><Button autoFocus onClick={onFechar}>Fechar detalhes</Button></DialogActions>
+      <DialogActions><Button disabled={gravando} autoFocus onClick={onFechar}>Fechar detalhes</Button></DialogActions>
     </Dialog>
-    <Dialog open={excluir !== null} onClose={() => setExcluir(null)} aria-labelledby="titulo-excluir-aporte" aria-describedby="descricao-excluir-aporte" slotProps={{ paper: { sx: superficieDialogoMeta }, transition: { onExited: () => {
+    <Dialog open={excluir !== null} onClose={() => { if (!gravando) setExcluir(null) }} aria-labelledby="titulo-excluir-aporte" aria-describedby="descricao-excluir-aporte" slotProps={{ paper: { sx: superficieDialogoMeta }, transition: { onExited: () => {
       if (!exclusaoConfirmada.current) return
       exclusaoConfirmada.current = false
       window.requestAnimationFrame(() => tituloHistorico.current?.focus())
@@ -109,9 +110,9 @@ export default function DetalhesMeta({ meta, aportes, hoje, onExecutar, onFechar
       <DialogTitle id="titulo-excluir-aporte">Excluir aporte</DialogTitle>
       {erroExclusao && <Alert severity="error" sx={{ mx: 3 }}>{erroExclusao}</Alert>}
       <DialogContent><DialogContentText id="descricao-excluir-aporte" sx={{ overflowWrap: 'anywhere' }}>Excluir o aporte de {excluir ? formatarMoeda(excluir.valorCentavos) : ''}, registrado em {excluir ? formatarData(excluir.data) : ''}? O acumulado diminuirá e o planejamento restante será recalculado. Esta ação não pode ser desfeita.</DialogContentText></DialogContent>
-      <DialogActions><Button autoFocus onClick={() => setExcluir(null)}>Cancelar</Button><Button color="error" onClick={() => {
+      <DialogActions><Button autoFocus disabled={gravando} onClick={() => setExcluir(null)}>Cancelar</Button><Button color="error" disabled={bloqueada} onClick={async () => {
         if (!excluir) return
-        const erro = onExecutar({ tipo: 'excluirAporte', id: excluir.id, metaId: meta.id })
+        const erro = await onExecutar({ tipo: 'excluirAporte', id: excluir.id, metaId: meta.id })
         if (erro) { setErroExclusao(erro); return }
         exclusaoConfirmada.current = true
         setExcluir(null); setAviso({ texto: 'Aporte excluído. Progresso e planejamento restante atualizados.', erro: false })

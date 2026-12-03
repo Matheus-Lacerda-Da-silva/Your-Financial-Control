@@ -20,6 +20,14 @@
   window.fetch = (url, opcoes) => {
     const token = opcoes.headers.Authorization
     if (url.pathname === '/api/v1/me') return new Promise(resolve => requisicoes.set(token, resolve))
+    if (url.pathname === '/api/v1/metas') {
+      const temMeta = ['Bearer 13', 'Bearer 14'].includes(token)
+      return Promise.resolve(Response.json({
+        metas: temMeta ? [{ id: 'meta-b', nome: 'Meta persistida B', valorObjetivoCentavos: 10000,
+          valorInicialCentavos: 2000, dataInicio: '2026-01-01', dataLimite: '2027-01-31' }] : [],
+        aportes: temMeta ? [{ id: 'aporte-b', metaId: 'meta-b', valorCentavos: 3000, data: '2026-01-01' }] : [],
+      }))
+    }
     if (url.pathname === '/api/v1/transacoes') {
       if (token === 'Bearer 10' && opcoes.method === 'POST') {
         const transacao = { id: 'nova-b', ...JSON.parse(opcoes.body) }
@@ -222,6 +230,21 @@
     ;(await buscarChamada(12)).resolve(Response.json({ categorias: [] }))
     await aguardar(() => texto().includes('Seu controle começa aqui'))
     conferir(!texto().includes(receita.descricao), 'O histórico da conta anterior reapareceu.')
+
+    renderizar(13, 'b', '/metas')
+    confirmar(13, 'b')
+    ;(await buscarChamada(13)).resolve(Response.json({ categorias: [] }))
+    await aguardar(() => texto().includes('Meta persistida B'))
+    conferir(texto().replace(/\s/g, '').includes('R$50,00'), 'O aporte não atualizou o progresso.')
+    renderizar(14, 'b', '/metas')
+    conferir(texto().includes('Meta persistida B'), 'A meta sumiu na renovação da sessão.')
+    confirmar(14, 'b')
+    ;(await buscarChamada(14)).resolve(Response.json({ categorias: [] }))
+    renderizar(15, 'a', '/metas')
+    confirmar(15, 'a')
+    ;(await buscarChamada(15)).resolve(Response.json({ categorias: [] }))
+    await aguardar(() => texto().includes('Qual é o seu próximo objetivo?'))
+    conferir(!texto().includes('Meta persistida B'), 'A meta de B apareceu em A.')
     await relatar('ok')
   } catch (erro) {
     await relatar(erro.message)

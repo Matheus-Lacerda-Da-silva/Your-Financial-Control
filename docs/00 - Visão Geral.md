@@ -2,7 +2,7 @@
 
 ## Direção atual do MVP
 
-O CRUD de transações e a Visão geral estão integrados e aprovados. A migration foi aplicada no Sandbox e no Development. O usuário confirmou os 13 testes manuais no navegador conectado ao Supabase Development real e aprovou os temas claro e escuro. A próxima implementação é a persistência de Metas e Aportes, que seguem em memória. Consulte [[04 - Roadmap]].
+O desenvolvimento funcional do **MVP 1.0 está concluído**, com escopo funcional congelado. Categorias, Transações, Metas e Aportes persistem no Supabase, e a Visão geral usa os dados da conta. As quatro migrations estão aplicadas e validadas no Sandbox e no Development. O usuário aprovou Transações e Visão geral e, na etapa final, Metas e Aportes após 13 testes manuais no navegador com o Supabase Development real. Os temas claro e escuro também foram aprovados. As regras financeiras e a identidade visual foram preservadas. A próxima etapa é a publicação gratuita na Cloudflare Workers e Cloudflare Pages. Consulte [[04 - Roadmap]].
 
 A etapa de redesign visual do MVP de portfólio foi concluída. O usuário aprovou Login, Cadastro, Visão geral, Transações, Categorias e Metas nos temas claro e escuro. Com a aprovação de Metas, a próxima fase retoma a integração das funcionalidades financeiras com o backend Hono e o Supabase. A otimização do bundle e a auditoria completa de acessibilidade permanecem pendentes. Veja [[04 - Roadmap]], [[01 - Arquitetura]] e o [registro da validação visual](../frontend/VALIDACAO_VISUAL.md).
 

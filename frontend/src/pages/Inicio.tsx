@@ -16,13 +16,16 @@ import type { Aporte, Meta } from '../types/meta'
 type InicioProps = {
   readonly transacoes: Transacao[]
   readonly temHistorico: boolean
+  readonly temMetas: boolean
+  readonly avisoMetas: ReactNode
   readonly avisoTransacoes: ReactNode
   readonly metas: readonly Readonly<Meta>[]
   readonly aportes: readonly Readonly<Aporte>[]
 }
 
-export default function Inicio({ transacoes, metas, aportes, temHistorico, avisoTransacoes }: InicioProps) {
+export default function Inicio({ transacoes, metas, aportes, temHistorico, avisoTransacoes, temMetas, avisoMetas }: InicioProps) {
   const hoje = useDataMetas()
+  const hojeFinanceiro = useDataMetas(false)
   const { receitas, despesas, saldo } = calcularResumo(transacoes)
   const resumo: ComponentProps<typeof CartaoResumo>[] = [
     { titulo: 'Saldo atual', valor: saldo, detalhe: 'Receitas menos despesas', icone: AccountBalanceWalletOutlined, cor: 'primary.main' },
@@ -38,9 +41,10 @@ export default function Inicio({ transacoes, metas, aportes, temHistorico, aviso
     {temHistorico && <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: { xs: 1.5, sm: 2 } }}>
       {resumo.map((item, indice) => <CartaoResumo key={item.titulo} {...item} destaque={indice === 0} />)}
     </Box>}
-    <SecaoSuasMetas metas={metas} aportes={aportes} hoje={hoje} />
-    {temHistorico && <SecaoEvolucaoFinanceira transacoes={transacoes} hoje={hoje} />}
-    <SecaoEvolucaoMetas metas={metas} aportes={aportes} hoje={hoje} />
+    {avisoMetas}
+    {temMetas && <SecaoSuasMetas metas={metas} aportes={aportes} hoje={hoje} />}
+    {temHistorico && <SecaoEvolucaoFinanceira transacoes={transacoes} hoje={hojeFinanceiro} />}
+    {temMetas && <SecaoEvolucaoMetas metas={metas} aportes={aportes} hoje={hoje} />}
     {temHistorico && <SuperficieVidro aparencia="painel"><CardContent>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 1.5 }}><Box><Typography variant="h6" component="h2">Últimas transações</Typography><Typography variant="body2" color="text.secondary">Suas cinco movimentações cadastradas mais recentemente.</Typography></Box><Button component={Link} to="/transacoes" endIcon={<ArrowForward />}>Ver todas</Button></Stack>
       {transacoes.length === 0 ? <Box sx={{ textAlign: 'center', py: 1, px: 1, maxWidth: 440, mx: 'auto' }}><Box sx={{ display: 'inline-flex', p: 1, mb: 1, bgcolor: 'action.hover', borderRadius: 3 }}><AccountBalanceWalletOutlined aria-hidden="true" sx={{ fontSize: 28, color: 'primary.main' }} /></Box><Typography variant="h6" component="h3">Seu controle começa aqui</Typography><Typography color="text.secondary" sx={{ mt: 0.5, mb: 1.5 }}>Registre sua primeira receita ou despesa para acompanhar seu saldo.</Typography><Button component={Link} to="/transacoes" variant="outlined" startIcon={<Add />}>Adicionar transação</Button></Box> : <Stack divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
@@ -52,6 +56,6 @@ export default function Inicio({ transacoes, metas, aportes, temHistorico, aviso
         </Box>)}
       </Stack>}
     </CardContent></SuperficieVidro>}
-    <Typography variant="caption" color="text.secondary">Metas e aportes ficam apenas nesta sessão. Aportes não alteram saldo, receitas ou despesas.</Typography>
+    <Typography variant="caption" color="text.secondary">Aportes não alteram saldo, receitas ou despesas.</Typography>
   </Stack>
 }

@@ -9,8 +9,7 @@ import Inicio from './pages/Inicio'
 import Transacoes from './pages/Transacoes'
 import Categorias from './pages/Categorias'
 import Metas from './pages/Metas'
-import { aplicarAcaoMetas, criarEstadoMetas, reduzirMetas } from './utils/estadoMetas'
-import type { AcaoMetas } from './utils/estadoMetas'
+import { useMetasPersistidas } from './hooks/useMetasPersistidas'
 
 import type { TransacaoRegistrada } from './types/transacao'
 import { criarEstadoFinanceiro, reduzirEstadoFinanceiro, selecionarTransacoes, validarAlteracaoCategoria } from './utils/estadoFinanceiro'
@@ -98,16 +97,12 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
     </Alert>}
   </Stack>
 
-  const [estadoMetas, dispatchMetas] = useReducer(reduzirMetas, undefined, criarEstadoMetas)
-  const executarAcaoMetas = (acao: AcaoMetas): string | null => {
-    try {
-      aplicarAcaoMetas(estadoMetas, acao)
-      dispatchMetas(acao)
-      return null
-    } catch (erro) {
-      return erro instanceof Error ? erro.message : 'Não foi possível concluir a operação.'
-    }
-  }
+  const metas = useMetasPersistidas(token, `${versaoToken}:${tentativa}:${tentativaSaida}`, resultado === 'confirmada' && !saindo)
+  const avisoMetas = metas.falhou
+    ? <Alert severity="error" action={<Button color="inherit" onClick={metas.recarregar}>Tentar novamente</Button>}>
+      Não foi possível atualizar as metas.{metas.temDados && ' Exibindo os últimos dados disponíveis.'}
+    </Alert>
+    : !metas.pronta && <Alert severity="info" role="status">Carregando metas e aportes…</Alert>
   const [estado, dispatch] = useReducer(reduzirEstadoFinanceiro, undefined, criarEstadoFinanceiro)
   const transacoes = selecionarTransacoes(estado)
   const sessaoCategorias = useRef<SessaoCategorias | null>(null)
@@ -311,10 +306,12 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
   return (
     <Routes>
       <Route element={<LayoutPrincipal onSair={sair} saindo={saindo} aviso={aviso} mostrarConteudo={mostrarConteudo} />}>
-        <Route path="/metas" element={<Metas estado={estadoMetas} onExecutar={executarAcaoMetas} />} />
+        <Route path="/metas" element={<Metas estado={metas.estado} onExecutar={metas.executar}
+          bloqueada={!metas.pronta || metas.gravando} gravando={metas.gravando} temDados={metas.temDados} avisoCarga={avisoMetas} />} />
         <Route
           path="/"
-          element={<Inicio transacoes={transacoes} metas={estadoMetas.metas} aportes={estadoMetas.aportes}
+          element={<Inicio transacoes={transacoes} metas={metas.estado.metas} aportes={metas.estado.aportes}
+            temMetas={metas.temDados} avisoMetas={avisoMetas}
             temHistorico={temHistorico} avisoTransacoes={avisoTransacoes} />}
         />
 

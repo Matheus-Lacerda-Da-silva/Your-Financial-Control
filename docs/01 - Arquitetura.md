@@ -1,5 +1,7 @@
 # Arquitetura
 
+Metas e Aportes reutilizam Hono, JWT e Data API. A listagem de metas reúne os aportes da conta em lotes para alimentar Metas e Visão geral. As operações recarregam o estado após a confirmação, e a renovação mantém os dados da conta até a nova leitura. Metas e aportes têm estado separado de transações e saldo.
+
 ## Arquitetura aprovada para o MVP
 
 Transações reutiliza o middleware de identidade e o cliente Supabase por requisição. O Hono percorre o histórico em lotes decrescentes por ordem de cadastro, com cursor textual interno para preservar o bigint. O frontend recebe centavos seguros como números, mantém a última lista da conta durante a renovação e recarrega após operações confirmadas ou incertas. A mesma lista alimenta histórico, Visão geral e vínculos de categorias.

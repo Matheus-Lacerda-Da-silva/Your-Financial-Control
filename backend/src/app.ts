@@ -4,6 +4,7 @@ import { autenticar } from './autenticacao.ts'
 import type { AmbienteApi } from './autenticacao.ts'
 import { criarRotasCategorias } from './categorias.ts'
 import { criarRotasTransacoes } from './transacoes.ts'
+import { criarRotasMetas } from './metas.ts'
 
 export function criarApp(buscar?: typeof fetch) {
   const app = new Hono<AmbienteApi>()
@@ -32,6 +33,9 @@ export function criarApp(buscar?: typeof fetch) {
   app.use('/api/v1/transacoes', corsCrud)
   app.use('/api/v1/transacoes/*', corsCrud)
   app.route('/api/v1/transacoes', criarRotasTransacoes(buscar))
+  app.use('/api/v1/metas', corsCrud)
+  app.use('/api/v1/metas/*', corsCrud)
+  app.route('/api/v1/metas', criarRotasMetas(buscar))
 
   app.get('/api/v1/me', autenticar(buscar), contexto => {
     contexto.header('Cache-Control', 'no-store')

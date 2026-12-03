@@ -1,5 +1,22 @@
 # Diário de Desenvolvimento
 
+## 2026-12-03 — Encerramento do desenvolvimento funcional do MVP 1.0
+
+- O usuário aprovou a persistência de Metas e Aportes após 13 testes manuais bem-sucedidos no navegador com o Supabase Development real. Os temas claro e escuro também foram aprovados.
+- Passaram os 90 testes automatizados das suítes do projeto, sendo 68 do frontend e 22 do backend. Os ensaios automatizados no navegador e no Worker usaram respostas simuladas.
+- As quatro migrations foram aplicadas e validadas no Sandbox e no Development. Todas as funcionalidades financeiras do escopo persistem no Supabase. A Visão geral lê os dados persistidos e deriva seus indicadores. As regras financeiras e a identidade visual aprovadas foram preservadas.
+- O desenvolvimento funcional está concluído e o escopo do MVP 1.0 está congelado. A próxima etapa é a publicação gratuita na Cloudflare Workers e Cloudflare Pages. A otimização do bundle e a auditoria completa de acessibilidade ficam para etapas futuras.
+
+## 2026-12-03 — Metas e Aportes liberados no Development
+
+- **Supabase real.** Após a aprovação no Sandbox, aplicou-se somente a quarta migration no Development. O histórico confirmou as quatro versões. O verificador SQL passou com rollback confirmado. A Data API real aceitou cadastro e leitura de meta e aporte e exclusão individual do aporte, e bloqueou acesso anônimo e alteração de reserva. A conta sintética e seus registros foram removidos.
+- **Evidências de teste.** No Sandbox, o serviço do frontend e o Hono leram dados persistidos após novo login e confirmaram a evolução da meta e a independência do saldo. Os testes de navegador e Worker descritos na etapa local usaram respostas simuladas. A aprovação manual posterior com o Development real está registrada acima.
+- **Ambiente local.** `frontend/.env.local` e `backend/.env` apontam para o Development. O frontend usa a API local e a origem `http://localhost:5173` está autorizada pelo CORS.
+
+## 2026-12-03 — Integração local de Metas e Aportes
+
+Implementados CRUD de metas, cadastro e exclusão individual de aportes, leitura persistida para Metas e Visão geral e proteção financeira por meta no PostgreSQL. Passaram 22 testes do backend, 68 do frontend, lint, build, teste de navegador com API simulada, verificador SQL e dois ensaios concorrentes em PostgreSQL 17.12 descartável. A validação posterior com a Data API real está no registro acima.
+
 ## 2026-12-03 — Aprovação de Transações e Visão geral
 
 O usuário confirmou a execução bem-sucedida dos 13 testes manuais no navegador conectado ao Supabase Development real e aprovou Transações e Visão geral nos temas claro e escuro. A aprovação conclui a integração desta etapa do MVP. A persistência de Metas e Aportes é a próxima implementação no [[04 - Roadmap]].
