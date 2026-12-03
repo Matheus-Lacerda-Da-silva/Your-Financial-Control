@@ -12,6 +12,7 @@ export type EstadoFinanceiro = {
 
 export type AcaoFinanceira =
   | { tipo: 'categorias/carregar'; categorias: Categoria[] }
+  | { tipo: 'transacoes/carregar'; transacoes: TransacaoRegistrada[] }
   | { tipo: 'categoria/confirmar'; categoria: Categoria }
   | { tipo: 'categoria/confirmarExclusao'; id: string }
   | { tipo: 'categoria/editar'; categoria: Categoria }
@@ -41,6 +42,7 @@ export function aplicarAcaoFinanceira(estado: EstadoFinanceiro, acao: AcaoFinanc
   if (acao.tipo === 'limpar') return criarEstadoFinanceiro()
   if (acao.tipo === 'limparErro') return { ...estado, erro: null }
   if (acao.tipo === 'categorias/carregar') return { ...estado, categorias: acao.categorias }
+  if (acao.tipo === 'transacoes/carregar') return { ...estado, transacoes: acao.transacoes }
   if (acao.tipo === 'categoria/confirmarExclusao') {
     return { ...estado, categorias: estado.categorias.filter(c => c.id !== acao.id) }
   }

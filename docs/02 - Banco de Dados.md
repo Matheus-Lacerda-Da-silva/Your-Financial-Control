@@ -1,5 +1,19 @@
 # Banco de Dados
 
+## Migration de transações aplicada no Sandbox e no Development — 2026-12-03
+
+A Supabase CLI 2.116.0 confirmou o vínculo com o Development (`xafkkoefujdkzgvxkuwu`). O dry-run listou somente `20261203000000_protege_crud_transacoes.sql`. A aplicação foi concluída e o histórico confirmou `20261124000000`, `20261125000000` e `20261203000000`.
+
+O verificador SQL passou no Development com `ROLLBACK`. A consulta posterior confirmou a ausência das contas e categorias usadas como fixtures, RLS ativa, quatro políticas para `authenticated`, grants de CRUD restritos às operações e colunas previstas, campos gerenciados protegidos e acesso anônimo sem privilégios. A Data API real recusou a requisição anônima com `401 / 42501`. Uma conta sintética gravou e leu exatamente 12.345 centavos (`201` e `200`) e recebeu `403 / 42501` ao tentar gravar `usuario_id`. A conta e os dados sintéticos desse teste HTTP foram removidos.
+
+No Sandbox, duas contas confirmaram CRUD pela Data API real, isolamento, bloqueio anônimo, validação monetária e integridade dos vínculos. Hono e o serviço do frontend leram dados persistidos em nova sessão e confirmaram o saldo sintético de R$ 100,00. O teste automatizado no navegador usou respostas simuladas. A validação manual posterior passou nos 13 testes de Transações e Visão geral no navegador com o Supabase Development real.
+
+A versão `20261203000000` preserva o modelo inicial, define o proprietário por `auth.uid()` e habilita CRUD próprio com grants por coluna sob RLS. UUID, proprietário, ordem e timestamp são gerenciados pelo banco. A FK composta mantém o vínculo com categoria do mesmo usuário e tipo.
+
+O gatilho valida os totais diretamente na tabela após inserções e alterações financeiras. Em `READ COMMITTED`, adquire um bloqueio consultivo transacional por usuário e faz a soma em uma instrução separada, com snapshot novo e precisão de `sum(bigint)`. Espera e possível conflito ficam na transação. Exclusão reduz a magnitude dos totais. Escritas que disparam a validação em níveis de isolamento com snapshot fixo são recusadas. O custo é uma soma por lançamento gravado, adequada ao escopo do MVP.
+
+O [verificador de transações](../supabase/tests/verifica_transacoes.sql) exercita os papéis, CRUD, vínculos e limite com fixtures e rollback. O [teste de concorrência](../supabase/tests/verifica_concorrencia_transacoes.mjs) usa `psql` exclusivamente em loopback, na porta `54322` por padrão. Execute com `node --test supabase/tests/verifica_concorrencia_transacoes.mjs` em banco local descartável com as três migrations. As três disputas passaram em PostgreSQL 17.12 local. A sessão B aguardou a sessão A e recebeu `PT409` após o commit de A em receitas, despesas e edição concorrente com inserção.
+
 ## Aplicação da migration de categorias no Development — 2026-11-28
 
 A Supabase CLI 2.116.0 aplicou somente `20261125000000` no YFC-Development. O histórico antes da aplicação continha `20261124000000` e, depois, passou a conter as duas versões em ordem. O hash da migration de categorias coincidiu com o validado no YFC-Sandbox. A pré-verificação encontrou zero categorias e zero colisões de normalização.
@@ -78,4 +92,4 @@ O tipo armazenado é `TransacaoRegistrada`, um contrato TypeScript, não uma tab
 
 ## Decisões pendentes
 
-A integração de transações, metas e aportes com o banco, a política de retenção/exclusão e os testes de backup e restauração seguem pendentes. A persistência deve preservar as regras monetárias e de datas de [[03 - Regras Financeiras]].
+A integração de metas e aportes com o banco, a política de retenção/exclusão e os testes de backup e restauração seguem pendentes. Consulte [[03 - Regras Financeiras]].

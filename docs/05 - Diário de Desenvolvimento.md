@@ -1,5 +1,20 @@
 # Diário de Desenvolvimento
 
+## 2026-12-03 — Aprovação de Transações e Visão geral
+
+O usuário confirmou a execução bem-sucedida dos 13 testes manuais no navegador conectado ao Supabase Development real e aprovou Transações e Visão geral nos temas claro e escuro. A aprovação conclui a integração desta etapa do MVP. A persistência de Metas e Aportes é a próxima implementação no [[04 - Roadmap]].
+
+## 2026-12-03 — Transações liberadas no Sandbox e no Development
+
+- **Sandbox com Supabase real.** CRUD, isolamento entre duas contas, bloqueio anônimo, limite monetário e vínculos passaram pela Data API. Hono e o serviço do frontend leram as transações após novo login e calcularam R$ 100,00 de saldo. Os dados sintéticos foram removidos.
+- **Development com Supabase real.** Dry-run listou somente a migration de Transações e a aplicação registrou a terceira versão. O verificador SQL passou com rollback confirmado. A inspeção encontrou quatro políticas para `authenticated` e nenhum acesso efetivo de `anon`. A Data API recusou acesso anônimo e alteração de proprietário e gravou e leu exatamente 12.345 centavos em uma conta sintética, removida ao final.
+- **Ambiente local.** `frontend/.env.local` e `backend/.env` continuam apontando para o Development, com a mesma chave publicável. Verificações simuladas no navegador e no Worker pertencem à etapa local abaixo. A validação manual posterior está registrada acima. A publicação na Cloudflare segue pendente.
+
+## 2026-12-03 — Integração local de transações e Visão geral
+
+- Criado CRUD Hono protegido com o JWT da conta e paginação interna pela ordem de cadastro. A interface recarrega o histórico após gravações e usa os mesmos registros no resumo e nos vínculos de categorias.
+- As três migrations aplicaram em PostgreSQL 17.12 descartável, com identidade Supabase simulada no banco. O verificador SQL e os três testes de concorrência passaram. Também passaram 19 testes do backend, 68 do frontend e o cenário no navegador com API simulada. O Worker executou um POST no limite exato e recusou fração com Supabase simulado. Veja o registro acima para a validação posterior no Supabase real.
+
 ## 2026-12-01 — Aprovação de Metas e encerramento do redesign visual
 
 A página passou a usar cartões de vidro independentes com ícone padrão, situação, saldo acumulado, progresso e recomendação mensal. Os diálogos de cadastro, edição e detalhes receberam o acabamento do YFC. O histórico de aportes usa linhas compactas com valor, data e exclusão. Cálculos em centavos, validações e estado em memória foram preservados.

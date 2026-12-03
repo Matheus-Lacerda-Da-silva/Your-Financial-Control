@@ -2,6 +2,8 @@
 
 ## Arquitetura aprovada para o MVP
 
+Transações reutiliza o middleware de identidade e o cliente Supabase por requisição. O Hono percorre o histórico em lotes decrescentes por ordem de cadastro, com cursor textual interno para preservar o bigint. O frontend recebe centavos seguros como números, mantém a última lista da conta durante a renovação e recarrega após operações confirmadas ou incertas. A mesma lista alimenta histórico, Visão geral e vínculos de categorias.
+
 O frontend React, TypeScript, Vite e Material UI será publicado no Cloudflare Pages. A API REST Hono em TypeScript usa Node.js localmente e Cloudflare Workers na publicação.
 
 O backend valida o JWT das rotas protegidas com `auth.getUser(token)` por HTTPS, usando `@supabase/supabase-js` e a chave publicável. Cada requisição guarda o ID autenticado e o JWT no seu contexto Hono. O Node lê a configuração do ambiente e o Worker recebe os mesmos campos por bindings. `GET /health` é pública e independente do Supabase.
@@ -12,7 +14,7 @@ O primeiro acesso ao painel exige confirmação da API. Durante a revalidação 
 
 O painel carrega o catálogo após confirmar a identidade, descarta respostas de contas anteriores e consulta novamente a lista quando o resultado de uma escrita é incerto. Ao renovar o token da mesma conta, mantém rascunhos, lançamentos e a proteção de vínculos da gravação em andamento. A conclusão de uma gravação do token anterior aciona uma releitura com a sessão vigente. Se a leitura ainda não confirmar uma exclusão ou troca de tipo incerta, a aba mantém o bloqueio de novos vínculos para a categoria.
 
-O SDK seleciona `yfc_privado` explicitamente. O CRUD usa o papel `authenticated`. A integração foi verificada no Sandbox por chamadas diretas à Data API e pelo Hono em Node e no Worker local. No Development, o usuário concluiu o CRUD pela interface React. Ver [[02 - Banco de Dados]].
+O SDK seleciona `yfc_privado` explicitamente. O CRUD usa o papel `authenticated`. O CRUD de categorias já foi validado na interface React com o Development. Para transações, o Sandbox validou a Data API real, o Hono em Node e os cálculos do frontend com dados persistidos. O Development passou no verificador SQL e em um teste dirigido da Data API real. O usuário aprovou Transações e Visão geral após 13 testes manuais no navegador com o Development real, incluindo a aprovação visual nos temas claro e escuro. O teste automatizado em navegador e o teste de transações no Worker local usaram respostas simuladas. Ver [[02 - Banco de Dados]].
 
 ## Evolução das metas — 2026-11-13
 

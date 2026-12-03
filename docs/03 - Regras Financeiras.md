@@ -2,6 +2,8 @@
 
 ## Referência civil do MVP integrado
 
+Na integração de transações, PostgreSQL mantém os limites separados por tipo e calcula as somas em precisão exata. A API transporta cada lançamento como um inteiro seguro em centavos e recusa números fracionários antes de gravar. Saldo e evolução continuam derivados na interface. O Sandbox confirmou o valor no teto e a rejeição de zero, fração e excesso acumulado pela Data API real. O Development passou no verificador SQL e confirmou a ida e volta de 12.345 centavos pela Data API.
+
 As regras persistidas que dependem de “hoje” usarão `America/Sao_Paulo`. A demonstração ainda usa a data civil local do navegador. As regras agregadas de transações e as regras entre metas e aportes entram no banco na integração de cada funcionalidade, antes da liberação de escrita.
 
 ## Evolução das metas — 2026-11-13

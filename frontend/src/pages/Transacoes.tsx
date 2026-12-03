@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { alpha } from '@mui/material/styles'
 
@@ -38,11 +38,13 @@ type TransacoesProps = {
   categorias: Categoria[]
   categoriasProntas: boolean
   erroCategorias: string | null
-  erroFinanceiro: string | null
-  onLimparErro: () => void
-  onCadastrarTransacao: (transacao: TransacaoNova) => string | null
-  onExcluirTransacao: (id: number) => string | null
-  onEditarTransacao: (transacao: TransacaoRegistrada) => string | null
+  temHistorico: boolean
+  transacoesProntas: boolean
+  gravando: boolean
+  avisoTransacoes: ReactNode
+  onCadastrarTransacao: (transacao: TransacaoNova) => Promise<string | null | undefined>
+  onExcluirTransacao: (id: string) => Promise<string | null | undefined>
+  onEditarTransacao: (transacao: TransacaoRegistrada) => Promise<string | null | undefined>
 }
 
 function Transacoes({
@@ -50,8 +52,10 @@ function Transacoes({
   categorias,
   categoriasProntas,
   erroCategorias,
-  erroFinanceiro,
-  onLimparErro,
+  temHistorico,
+  transacoesProntas,
+  gravando,
+  avisoTransacoes,
   onCadastrarTransacao,
   onExcluirTransacao,
   onEditarTransacao,
@@ -79,8 +83,9 @@ function Transacoes({
     ? 'Categorias indisponíveis. Acesse Categorias para tentar novamente.'
     : 'Aguarde a atualização das categorias.'
 
-  const cadastrarTransacao = (evento: FormEvent<HTMLFormElement>) => {
+  const cadastrarTransacao = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault()
+    if (gravando || !transacoesProntas) return
 
     let valorCentavos: number
     try {
@@ -109,7 +114,8 @@ function Transacoes({
       data,
     }
 
-    const erroCadastro = onCadastrarTransacao(novaTransacao)
+    const erroCadastro = await onCadastrarTransacao(novaTransacao)
+    if (erroCadastro === undefined) return
     if (erroCadastro) {
       setAviso({ texto: erroCadastro, erro: true })
       return
@@ -126,7 +132,6 @@ function Transacoes({
 
   const abrirEdicao = (transacao: TransacaoExibicao) => {
     setAviso(null)
-    onLimparErro()
     setTransacaoEmEdicao(transacao)
     setDescricaoEdicao(transacao.descricao)
     setTipoEdicao(transacao.tipo)
@@ -138,11 +143,11 @@ function Transacoes({
   const abrirExclusao = (transacao: TransacaoExibicao) => {
     exclusaoConfirmada.current = false
     setAviso(null)
-    onLimparErro()
     setTransacaoParaExcluir(transacao)
   }
 
-  const salvarEdicao = () => {
+  const salvarEdicao = async () => {
+    if (gravando || !transacoesProntas) return
     if (!transacaoEmEdicao) {
       return
     }
@@ -175,7 +180,8 @@ function Transacoes({
       data: dataEdicao,
     }
 
-    const erroEdicao = onEditarTransacao(transacaoEditada)
+    const erroEdicao = await onEditarTransacao(transacaoEditada)
+    if (erroEdicao === undefined) return
     if (erroEdicao) {
       setAviso({ texto: erroEdicao, erro: true })
       return
@@ -186,9 +192,9 @@ function Transacoes({
 
   return (
     <Stack spacing={{ xs: 2, lg: 2.5 }} sx={{ minWidth: 0 }}>
-      <Snackbar open={transacaoEmEdicao === null && transacaoParaExcluir === null && (aviso !== null || erroFinanceiro !== null)} autoHideDuration={5000} onClose={() => { setAviso(null); onLimparErro() }}>
-        <Alert severity={erroFinanceiro || aviso?.erro ? 'error' : 'success'} onClose={() => { setAviso(null); onLimparErro() }} variant="filled">
-          {erroFinanceiro ?? aviso?.texto}
+      <Snackbar open={transacaoEmEdicao === null && transacaoParaExcluir === null && aviso !== null} autoHideDuration={5000} onClose={() => setAviso(null)}>
+        <Alert severity={aviso?.erro ? 'error' : 'success'} onClose={() => setAviso(null)} variant="filled">
+          {aviso?.texto}
         </Alert>
       </Snackbar>
       <Box>
@@ -227,11 +233,13 @@ function Transacoes({
           >
             <SeletorTipoLancamento
               value={tipo}
+              desabilitado={gravando}
               rotuloAcessivel="Tipo de transação"
               onChange={valor => { setTipo(valor); setCategoriaId('') }}
             />
             <TextField
               label="Descrição"
+              disabled={gravando}
               value={descricao}
               onChange={(evento) => setDescricao(evento.target.value)}
               required
@@ -241,6 +249,7 @@ function Transacoes({
 
             <TextField
               label="Valor (R$)"
+              disabled={gravando}
               type="number"
               value={valor}
               onChange={(evento) => setValor(evento.target.value)}
@@ -254,7 +263,7 @@ function Transacoes({
               label="Categoria"
               sx={{ gridColumn: { lg: 1 }, minWidth: 0, '& .MuiSelect-select': { whiteSpace: 'normal', overflowWrap: 'anywhere' } }}
               value={categoriaCadastroValida ? categoriaId : ''}
-              disabled={!categoriasProntas}
+              disabled={!categoriasProntas || gravando}
               onChange={(evento) => setCategoriaId(evento.target.value)}
               required
               fullWidth
@@ -267,6 +276,7 @@ function Transacoes({
 
             <TextField
               label="Data"
+              disabled={gravando}
               type="date"
               value={data}
               onChange={(evento) => setData(evento.target.value)}
@@ -279,13 +289,13 @@ function Transacoes({
               fullWidth
             />
 
-            <Button variant="contained" type="submit" startIcon={<Add />} disabled={!categoriasProntas} sx={tema => ({
+            <Button variant="contained" type="submit" startIcon={<Add />} disabled={!categoriasProntas || !transacoesProntas || gravando} sx={tema => ({
               minHeight: 52, alignSelf: 'start', justifySelf: { xs: 'stretch', sm: 'start' },
               '&:not(:disabled)': { background: tema.acesso.botao, color: tema.acesso.textoBotao },
               '&:hover:not(:disabled)': { boxShadow: `0 3px 12px ${alpha(tema.acesso.destaque, 0.35)}` },
               '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             })}>
-              Cadastrar transação
+              {gravando ? 'Salvando…' : 'Cadastrar transação'}
             </Button>
           </Box>
           {(erroCategorias || (categoriasProntas && categoriasCadastro.length === 0)) && <Button component={Link} to="/categorias" sx={{ mt: 1, minHeight: 44 }}>{erroCategorias ? 'Ir para Categorias' : 'Cadastrar categorias'}</Button>}
@@ -297,7 +307,8 @@ function Transacoes({
             Histórico de transações
           </Typography>
 
-          {transacoes.length === 0 ? (
+          {avisoTransacoes}
+          {temHistorico && (transacoes.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 1.5, px: 1, maxWidth: 440, mx: 'auto' }}>
               <ReceiptLongOutlined aria-hidden="true" sx={{ fontSize: 30, color: 'primary.main', mb: 0.75 }} />
               <Typography variant="h6" component="h3">Seu histórico começa aqui</Typography>
@@ -314,13 +325,12 @@ function Transacoes({
                 />
               ))}
             </Stack>
-          )}
+          ))}
         </CardContent>
       </SuperficieVidro>
-      <Typography variant="body2" color="text.secondary">As transações são temporárias e ficam apenas nesta sessão. Ao recarregar a aplicação ou sair, elas serão apagadas.</Typography>
       <Dialog
         open={transacaoParaExcluir !== null}
-        onClose={() => setTransacaoParaExcluir(null)}
+        onClose={() => { if (!gravando) setTransacaoParaExcluir(null) }}
         aria-labelledby="titulo-exclusao"
         aria-describedby="descricao-exclusao"
         slotProps={{ transition: { onExited: () => {
@@ -334,7 +344,7 @@ function Transacoes({
         } } }}
       >
         <DialogTitle id="titulo-exclusao">Excluir transação</DialogTitle>
-        {(erroFinanceiro || aviso?.erro) && <Alert severity="error" sx={{ mx: 3, mb: 2 }}>{erroFinanceiro ?? aviso?.texto}</Alert>}
+        {aviso?.erro && <Alert severity="error" sx={{ mx: 3, mb: 2 }}>{aviso.texto}</Alert>}
 
         <DialogContent>
           <DialogContentText id="descricao-exclusao" sx={{ overflowWrap: 'anywhere' }}>
@@ -345,36 +355,39 @@ function Transacoes({
         </DialogContent>
 
         <DialogActions>
-          <Button autoFocus onClick={() => setTransacaoParaExcluir(null)}>
+          <Button autoFocus disabled={gravando} onClick={() => setTransacaoParaExcluir(null)}>
             Cancelar
           </Button>
           <Button
             color="error"
-            onClick={() => {
+            disabled={gravando || !transacoesProntas}
+            onClick={async () => {
               if (transacaoParaExcluir) {
-                const erroExclusao = onExcluirTransacao(transacaoParaExcluir.id)
+                const erroExclusao = await onExcluirTransacao(transacaoParaExcluir.id)
+                if (erroExclusao === undefined) return
                 if (erroExclusao) { setAviso({ texto: erroExclusao, erro: true }); return }
                 exclusaoConfirmada.current = true
+                setAviso({ texto: 'Transação excluída.', erro: false })
               }
               setTransacaoParaExcluir(null)
             }}
           >
-            Excluir
+            {gravando ? 'Excluindo…' : 'Excluir'}
           </Button>
         </DialogActions>
       </Dialog>
       <Dialog
         open={transacaoEmEdicao !== null}
-        onClose={() => setTransacaoEmEdicao(null)}
+        onClose={() => { if (!gravando) setTransacaoEmEdicao(null) }}
         fullWidth
         maxWidth="sm"
         aria-labelledby="titulo-edicao"
       >
         <DialogTitle id="titulo-edicao">Editar transação</DialogTitle>
 
-        {(erroFinanceiro || aviso?.erro) && (
-            <Alert severity="error" sx={{ mx: 3, mb: 2, flexShrink: 0 }} onClose={() => { setAviso(null); onLimparErro() }}>
-              {erroFinanceiro ?? aviso?.texto}
+        {aviso?.erro && (
+            <Alert severity="error" sx={{ mx: 3, mb: 2, flexShrink: 0 }} onClose={() => setAviso(null)}>
+              {aviso.texto}
             </Alert>
           )}
         <DialogContent>
@@ -390,6 +403,7 @@ function Transacoes({
             <TextField
               label="Descrição"
               value={descricaoEdicao}
+              disabled={gravando}
               autoFocus
               required
               sx={{ gridColumn: '1 / -1' }}
@@ -401,6 +415,7 @@ function Transacoes({
               select
               label="Tipo de transação"
               value={tipoEdicao}
+              disabled={gravando}
               onChange={(evento) => { setTipoEdicao(evento.target.value as TransacaoRegistrada['tipo']); setCategoriaIdEdicao('') }}
               fullWidth
             >
@@ -412,6 +427,7 @@ function Transacoes({
               label="Valor (R$)"
               type="number"
               value={valorEdicao}
+              disabled={gravando}
               onChange={(evento) => setValorEdicao(evento.target.value)}
               slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
               required
@@ -422,7 +438,7 @@ function Transacoes({
               select
               label="Categoria"
               value={categoriaEdicaoValida ? categoriaIdEdicao : ''}
-              disabled={!categoriasProntas}
+              disabled={!categoriasProntas || gravando}
               required
               onChange={(evento) => setCategoriaIdEdicao(evento.target.value)}
               fullWidth
@@ -437,6 +453,7 @@ function Transacoes({
               label="Data"
               type="date"
               value={dataEdicao}
+              disabled={gravando}
               onChange={(evento) => setDataEdicao(evento.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
               required
@@ -447,9 +464,9 @@ function Transacoes({
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={() => setTransacaoEmEdicao(null)}>Cancelar</Button>
-          <Button variant="contained" disabled={!categoriasProntas} onClick={salvarEdicao}>
-            Salvar
+          <Button disabled={gravando} onClick={() => setTransacaoEmEdicao(null)}>Cancelar</Button>
+          <Button variant="contained" disabled={!categoriasProntas || !transacoesProntas || gravando} onClick={salvarEdicao}>
+            {gravando ? 'Salvando…' : 'Salvar'}
           </Button>
         </DialogActions>
       </Dialog>

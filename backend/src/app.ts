@@ -3,6 +3,7 @@ import { cors } from 'hono/cors'
 import { autenticar } from './autenticacao.ts'
 import type { AmbienteApi } from './autenticacao.ts'
 import { criarRotasCategorias } from './categorias.ts'
+import { criarRotasTransacoes } from './transacoes.ts'
 
 export function criarApp(buscar?: typeof fetch) {
   const app = new Hono<AmbienteApi>()
@@ -20,14 +21,17 @@ export function criarApp(buscar?: typeof fetch) {
     allowHeaders: ['Authorization'],
   }))
 
-  const corsCategorias = cors({
+  const corsCrud = cors({
     origin,
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE'],
     allowHeaders: ['Authorization', 'Content-Type'],
   })
-  app.use('/api/v1/categorias', corsCategorias)
-  app.use('/api/v1/categorias/*', corsCategorias)
+  app.use('/api/v1/categorias', corsCrud)
+  app.use('/api/v1/categorias/*', corsCrud)
   app.route('/api/v1/categorias', criarRotasCategorias(buscar))
+  app.use('/api/v1/transacoes', corsCrud)
+  app.use('/api/v1/transacoes/*', corsCrud)
+  app.route('/api/v1/transacoes', criarRotasTransacoes(buscar))
 
   app.get('/api/v1/me', autenticar(buscar), contexto => {
     contexto.header('Cache-Control', 'no-store')

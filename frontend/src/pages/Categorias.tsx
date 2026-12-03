@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Alert, Box, Button, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { alpha, darken } from '@mui/material/styles'
 import Add from '@mui/icons-material/Add'
@@ -22,6 +22,8 @@ const grupos = [
 type Props = {
   categorias: Categoria[]
   transacoes: TransacaoRegistrada[]
+  vinculosProntos: boolean
+  avisoTransacoes: ReactNode
   erroCarga: string | null
   carregando: boolean
   pronta: boolean
@@ -30,7 +32,7 @@ type Props = {
   onGravar: (operacao: OperacaoCategoria) => Promise<string | null | undefined>
 }
 
-export default function Categorias({ categorias, transacoes, erroCarga, carregando, pronta, gravando, onRecarregar, onGravar }: Props) {
+export default function Categorias({ categorias, transacoes, vinculosProntos, avisoTransacoes, erroCarga, carregando, pronta, gravando, onRecarregar, onGravar }: Props) {
   const [nome, setNome] = useState('')
   const [tipo, setTipo] = useState<Categoria['tipo']>('receita')
   const [emEdicao, setEmEdicao] = useState<Categoria | null>(null)
@@ -175,7 +177,9 @@ export default function Categorias({ categorias, transacoes, erroCarga, carregan
                         <Box component="li" key={c.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, minWidth: 0 }}>
                           <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                             <Typography component="h4" sx={{ fontWeight: 700 }}>{c.nome}</Typography>
-                            <Typography variant="body2" color="text.secondary">{quantidade} {quantidade === 1 ? 'transação vinculada' : 'transações vinculadas'}</Typography>
+                            <Typography variant="body2" color="text.secondary">{vinculosProntos
+                              ? `${quantidade} ${quantidade === 1 ? 'transação vinculada' : 'transações vinculadas'}`
+                              : 'Vínculos pendentes'}</Typography>
                           </Box>
                           <Stack direction="row" sx={tema => ({
                             gap: 0.5, flexShrink: 0,
@@ -185,7 +189,7 @@ export default function Categorias({ categorias, transacoes, erroCarga, carregan
                             },
                           })}>
                             <IconButton color="primary" disabled={bloqueada} aria-label={`Editar categoria: ${descricaoAcao}`} onClick={() => { limparAvisos(); setNomeEdicao(c.nome); setTipoEdicao(c.tipo); setEmEdicao(c) }}><EditOutlined /></IconButton>
-                            <IconButton color="error" disabled={bloqueada} aria-label={`Excluir categoria: ${descricaoAcao}`} onClick={() => { limparAvisos(); setParaExcluir(c) }}><DeleteOutlined /></IconButton>
+                            <IconButton color="error" disabled={bloqueada || !vinculosProntos} aria-label={`Excluir categoria: ${descricaoAcao}`} onClick={() => { limparAvisos(); setParaExcluir(c) }}><DeleteOutlined /></IconButton>
                           </Stack>
                         </Box>
                       )
@@ -208,7 +212,7 @@ export default function Categorias({ categorias, transacoes, erroCarga, carregan
           {avisoCarga}
           <Stack spacing={2.5} sx={{ pt: 1, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}>
             <TextField autoFocus label="Nome" value={nomeEdicao} onChange={e => setNomeEdicao(e.target.value)} disabled={gravando} required fullWidth />
-            <TextField select label="Tipo" value={tipoEdicao} onChange={e => setTipoEdicao(e.target.value as Categoria['tipo'])} disabled={gravando || vinculosEdicao > 0} helperText={vinculosEdicao ? 'O tipo não pode ser alterado enquanto houver transações vinculadas.' : 'Receita ou Despesa.'} fullWidth>
+            <TextField select label="Tipo" value={tipoEdicao} onChange={e => setTipoEdicao(e.target.value as Categoria['tipo'])} disabled={gravando || !vinculosProntos || vinculosEdicao > 0} helperText={vinculosEdicao ? 'O tipo não pode ser alterado enquanto houver transações vinculadas.' : 'Receita ou Despesa.'} fullWidth>
               <MenuItem value="receita">Receita</MenuItem><MenuItem value="despesa">Despesa</MenuItem>
             </TextField>
             <Typography variant="body2" color="text.secondary">Ao renomear, o novo nome também aparecerá nas transações vinculadas.</Typography>
@@ -221,12 +225,13 @@ export default function Categorias({ categorias, transacoes, erroCarga, carregan
       <DialogTitle id="titulo-exclusao-categoria">Excluir categoria</DialogTitle>
       {erroAtual && <Alert severity="error" sx={{ mx: 3, mb: 2 }}>{erroAtual}</Alert>}
       <DialogContent>
-        {avisoCarga}
+      {avisoCarga}
+      {avisoTransacoes}
         <DialogContentText id="descricao-exclusao-categoria" sx={{ overflowWrap: 'anywhere' }}>
           {vinculosExclusao > 0 ? `A categoria “${paraExcluir?.nome}” possui ${vinculosExclusao} transação(ões) vinculada(s). Reclassifique esses lançamentos em Transações antes de excluir a categoria.` : `Deseja excluir a categoria “${paraExcluir?.nome}”? Essa ação não pode ser desfeita.`}
         </DialogContentText>
       </DialogContent>
-      <DialogActions><Button autoFocus disabled={gravando} onClick={() => { setParaExcluir(null); limparAvisos() }}>Cancelar</Button><Button color="error" disabled={bloqueada || vinculosExclusao > 0} onClick={excluir}>{gravando ? 'Excluindo…' : 'Excluir'}</Button></DialogActions>
+        <DialogActions><Button autoFocus disabled={gravando} onClick={() => { setParaExcluir(null); limparAvisos() }}>Cancelar</Button><Button color="error" disabled={bloqueada || !vinculosProntos || vinculosExclusao > 0} onClick={excluir}>{gravando ? 'Excluindo…' : 'Excluir'}</Button></DialogActions>
     </Dialog>
   </Stack>
 }

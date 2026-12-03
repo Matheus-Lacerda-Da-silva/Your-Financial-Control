@@ -1,5 +1,5 @@
 export type Transacao = {
-  id: number
+  id: string
   descricao: string
   tipo: 'receita' | 'despesa'
   valorCentavos: number

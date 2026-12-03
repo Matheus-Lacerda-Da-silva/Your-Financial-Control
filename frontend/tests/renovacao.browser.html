@@ -13,10 +13,21 @@
 
   const requisicoes = new Map()
   const requisicoesCategorias = []
+  const receita = { id: 'receita-b', categoriaId: 'b3', descricao: 'Receita persistida B', tipo: 'receita', valorCentavos: 12345, data: '2026-12-03' }
+  const despesa = { id: 'despesa-b', categoriaId: 'b6', descricao: 'Despesa persistida B', tipo: 'despesa', valorCentavos: -2345, data: '2026-12-03' }
+  const historicoB = [despesa, receita]
   const fetchOriginal = window.fetch
   window.fetch = (url, opcoes) => {
     const token = opcoes.headers.Authorization
     if (url.pathname === '/api/v1/me') return new Promise(resolve => requisicoes.set(token, resolve))
+    if (url.pathname === '/api/v1/transacoes') {
+      if (token === 'Bearer 10' && opcoes.method === 'POST') {
+        const transacao = { id: 'nova-b', ...JSON.parse(opcoes.body) }
+        historicoB.unshift(transacao)
+        return Promise.resolve(Response.json(transacao, { status: 201 }))
+      }
+      return Promise.resolve(Response.json({ transacoes: ['Bearer 10', 'Bearer 11'].includes(token) ? historicoB : [] }))
+    }
     if (url.pathname.startsWith('/api/v1/categorias')) {
       return new Promise(resolve => requisicoesCategorias.push({ token, ...opcoes, resolve }))
     }
@@ -158,7 +169,7 @@
     const formularioTransacao = descricao.closest('form')
     preencher(descricao, 'Tentativa durante exclusão')
     preencher(formularioTransacao.querySelector('input[type="number"]'), '10')
-    const seletor = formularioTransacao.querySelectorAll('[role="combobox"]')[1]
+    const seletor = await aguardar(() => formularioTransacao.querySelector('[role="combobox"]:not([aria-disabled="true"])'))
     seletor.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }))
     const opcao = await aguardar(() => [...document.querySelectorAll('[role="option"]')].find(o => o.textContent === 'Lista atualizada'))
     opcao.click()
@@ -181,6 +192,36 @@
     const leituraConfirmandoExclusao = await buscarChamada(9)
     leituraConfirmandoExclusao.resolve(Response.json({ categorias: [] }))
     await aguardar(() => seletor.textContent !== 'Lista atualizada')
+
+    renderizar(10, 'b', '/')
+    confirmar(10, 'b')
+    ;(await buscarChamada(10)).resolve(Response.json({ categorias: [categoria('b3', 'Salário')] }))
+    await aguardar(() => texto().includes(receita.descricao))
+    conferir(texto().replace(/\s/g, '').includes('R$100,00'), 'Saldo persistido incorreto.')
+    document.querySelector('a[href="/transacoes"]').click()
+    const novaDescricao = await aguardar(campoDescricao)
+    const novoFormulario = novaDescricao.closest('form')
+    preencher(novaDescricao, 'Receita cadastrada pela interface')
+    preencher(novoFormulario.querySelector('input[type="number"]'), '15')
+    const novaCategoria = await aguardar(() => novoFormulario.querySelector('[role="combobox"]:not([aria-disabled="true"])'))
+    novaCategoria.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }))
+    const salario = await aguardar(() => [...document.querySelectorAll('[role="option"]')].find(o => o.textContent === 'Salário'))
+    salario.click()
+    await aguardar(() => novaCategoria.textContent === 'Salário')
+    flushSync(() => novoFormulario.requestSubmit())
+    await aguardar(() => texto().includes('Receita cadastrada pela interface') && novaDescricao.value === '')
+    flushSync(() => root.render(null))
+    renderizar(11, 'b', '/')
+    confirmar(11, 'b')
+    ;(await buscarChamada(11)).resolve(Response.json({ categorias: [categoria('b3', 'Salário')] }))
+    await aguardar(() => texto().includes('Receita cadastrada pela interface'))
+    conferir(texto().replace(/\s/g, '').includes('R$115,00'), 'A nova sessão não atualizou o saldo.')
+    renderizar(12, 'a', '/')
+    conferir(!texto().includes(receita.descricao), 'A troca de conta exibiu o histórico anterior.')
+    confirmar(12, 'a')
+    ;(await buscarChamada(12)).resolve(Response.json({ categorias: [] }))
+    await aguardar(() => texto().includes('Seu controle começa aqui'))
+    conferir(!texto().includes(receita.descricao), 'O histórico da conta anterior reapareceu.')
     await relatar('ok')
   } catch (erro) {
     await relatar(erro.message)

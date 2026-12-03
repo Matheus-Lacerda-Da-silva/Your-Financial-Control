@@ -25,7 +25,7 @@ export function calcularResumo(transacoes: readonly TransacaoFinanceira[]) {
 export type OperacaoTransacao<T = Transacao> =
   | { tipo: 'cadastrar'; transacao: T }
   | { tipo: 'editar'; transacao: T }
-  | { tipo: 'excluir'; id: number }
+  | { tipo: 'excluir'; id: Transacao['id'] }
 
 export function aplicarOperacao<T extends TransacaoFinanceira>(transacoes: readonly T[], operacao: OperacaoTransacao<T>) {
   let proximas: T[]

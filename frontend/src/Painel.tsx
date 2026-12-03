@@ -13,11 +13,12 @@ import { aplicarAcaoMetas, criarEstadoMetas, reduzirMetas } from './utils/estado
 import type { AcaoMetas } from './utils/estadoMetas'
 
 import type { TransacaoRegistrada } from './types/transacao'
-import { aplicarAcaoFinanceira, criarEstadoFinanceiro, reduzirEstadoFinanceiro, selecionarTransacoes, validarAlteracaoCategoria } from './utils/estadoFinanceiro'
-import type { AcaoFinanceira } from './utils/estadoFinanceiro'
+import { criarEstadoFinanceiro, reduzirEstadoFinanceiro, selecionarTransacoes, validarAlteracaoCategoria } from './utils/estadoFinanceiro'
 import { criarApiCategorias, ErroCategoriasApi } from './services/categoriasApi'
 import type { OperacaoCategoria } from './services/categoriasApi'
 import type { Categoria } from './types/categoria'
+import { criarApiTransacoes, ErroTransacoesApi } from './services/transacoesApi'
+import type { OperacaoTransacaoApi } from './services/transacoesApi'
 import { consultarIdentidade } from './services/identidadeApi'
 import type { ResultadoIdentidade } from './services/identidadeApi'
 
@@ -118,6 +119,38 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
   const carregandoCategorias = cargaCategorias?.chave !== chaveCategorias
   const erroCategorias = cargaCategorias?.chave === chaveCategorias ? cargaCategorias.erro : null
   const categoriasProntas = resultado === 'confirmada' && !carregandoCategorias && !erroCategorias && !saindo
+  const [revisaoTransacoes, atualizarTransacoes] = useReducer((revisao: number) => revisao + 1, 0)
+  const chaveTransacoes = `${chaveCategorias}:${revisaoTransacoes}`
+  const [cargaTransacoes, setCargaTransacoes] = useState<{ chave: string; erro: boolean }>()
+  const [temHistorico, setTemHistorico] = useState(false)
+  const gravacaoTransacao = useRef<AbortController | null>(null)
+  const [gravandoTransacao, setGravandoTransacao] = useState(false)
+  const erroTransacoes = cargaTransacoes?.chave === chaveTransacoes && cargaTransacoes.erro
+  const transacoesProntas = resultado === 'confirmada' && !saindo
+    && cargaTransacoes?.chave === chaveTransacoes && !erroTransacoes
+
+  useLayoutEffect(() => {
+    if (resultado !== 'confirmada' || saindo) return
+    const controle = new AbortController()
+    const api = criarApiTransacoes(import.meta.env.VITE_API_URL, token, controle.signal)
+    void api.listar().then(lista => {
+      if (controle.signal.aborted) return
+      dispatch({ tipo: 'transacoes/carregar', transacoes: lista })
+      setTemHistorico(true)
+      setCargaTransacoes({ chave: chaveTransacoes, erro: false })
+    }).catch(() => {
+      if (!controle.signal.aborted) setCargaTransacoes({ chave: chaveTransacoes, erro: true })
+    })
+    return () => controle.abort()
+  }, [chaveTransacoes, resultado, saindo, token])
+
+  useLayoutEffect(() => () => gravacaoTransacao.current?.abort(), [])
+
+  const avisoTransacoes = erroTransacoes
+    ? <Alert severity="error" action={<Button color="inherit" onClick={atualizarTransacoes}>Tentar novamente</Button>}>
+      Não foi possível atualizar as transações.{temHistorico && ' Exibindo a última lista carregada.'}
+    </Alert>
+    : !transacoesProntas && <Alert severity="info" role="status">Carregando transações…</Alert>
 
   const carregarCategorias = useCallback(async (atual: SessaoCategorias) => {
     const leitura = ++atual.leitura
@@ -176,10 +209,14 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
     const pendente: GravacaoCategoria = { controle: new AbortController() }
     try {
       if (operacao.metodo === 'DELETE') {
+        if (!transacoesProntas || gravacaoTransacao.current) return 'Aguarde a atualização dos vínculos.'
         validarAlteracaoCategoria(estado, operacao.id, null)
         pendente.alvo = { id: operacao.id, tipo: null }
       }
       if (operacao.metodo === 'PATCH') {
+        if (operacao.campos.tipo && (!transacoesProntas || gravacaoTransacao.current)) {
+          return 'Aguarde a atualização dos vínculos.'
+        }
         validarAlteracaoCategoria(estado, operacao.id, operacao.campos.tipo)
         if (operacao.campos.tipo) pendente.alvo = { id: operacao.id, tipo: operacao.campos.tipo }
       }
@@ -218,6 +255,7 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
     } catch (erro) {
       if (pendente.controle.signal.aborted) return
       if (erro instanceof ErroCategoriasApi && [400, 409].includes(erro.status)) {
+        if (erro.status === 409 && pendente.alvo) atualizarTransacoes()
         return atual.controle.signal.aborted ? undefined : erro.message
       }
       if (pendente.alvo && !(erro instanceof ErroCategoriasApi && [401, 404].includes(erro.status))) {
@@ -237,43 +275,37 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
     }
   }
 
-  // Pré-valida para manter formulários abertos em caso de recusa.
-  // O reducer também valida a ação sobre o estado mais recente.
-  const executarAcao = (acao: AcaoFinanceira): string | null => {
-    try {
-      if (acao.tipo === 'transacao' && acao.operacao.tipo !== 'excluir') {
-        const atual = sessaoCategorias.current
-        if (!atual?.pronta) return 'Aguarde o carregamento das categorias para vincular a transação.'
-        const idCategoria = acao.operacao.transacao.categoriaId
-        if (idCategoria === gravacao.current?.alvo?.id || vinculosIncertos.current.has(idCategoria)) {
-          return 'Aguarde a operação pendente nesta categoria.'
-        }
+  const gravarTransacao = async (operacao: OperacaoTransacaoApi) => {
+    if (!transacoesProntas || gravacaoTransacao.current) return 'Aguarde a atualização das transações.'
+    if (operacao.metodo !== 'DELETE') {
+      if (!categoriasProntas) return 'Aguarde o carregamento das categorias.'
+      const categoria = operacao.campos.categoriaId
+      if (categoria && (categoria === gravacao.current?.alvo?.id || vinculosIncertos.current.has(categoria))) {
+        return 'Aguarde a operação pendente nesta categoria.'
       }
-      aplicarAcaoFinanceira(estado, acao)
-      dispatch(acao)
+    }
+    const controle = new AbortController()
+    gravacaoTransacao.current = controle
+    setGravandoTransacao(true)
+    try {
+      await criarApiTransacoes(import.meta.env.VITE_API_URL, token, controle.signal).gravar(operacao)
+      if (controle.signal.aborted) return undefined
+      atualizarTransacoes()
       return null
     } catch (erro) {
-      return erro instanceof Error ? erro.message : 'Não foi possível concluir a operação.'
+      if (controle.signal.aborted) return undefined
+      if (erro instanceof ErroTransacoesApi && erro.status < 500) {
+        if (erro.status === 404 || erro.status === 409) atualizarTransacoes()
+        return erro.message
+      }
+      atualizarTransacoes()
+      return 'Não foi possível confirmar a operação. Confira o histórico antes de tentar novamente.'
+    } finally {
+      if (!controle.signal.aborted) {
+        gravacaoTransacao.current = null
+        setGravandoTransacao(false)
+      }
     }
-  }
-
-  const cadastrarTransacao = (
-    novaTransacao: Omit<TransacaoRegistrada, 'id'>,
-  ) => {
-    const transacaoComId: TransacaoRegistrada = {
-      ...novaTransacao,
-      id: Date.now(),
-    }
-
-    return executarAcao({ tipo: 'transacao', operacao: { tipo: 'cadastrar', transacao: transacaoComId } })
-  }
-
-  const excluirTransacao = (id: number) => {
-    return executarAcao({ tipo: 'transacao', operacao: { tipo: 'excluir', id } })
-  }
-
-  const editarTransacao = (transacaoEditada: TransacaoRegistrada) => {
-    return executarAcao({ tipo: 'transacao', operacao: { tipo: 'editar', transacao: transacaoEditada } })
   }
 
   return (
@@ -282,7 +314,8 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
         <Route path="/metas" element={<Metas estado={estadoMetas} onExecutar={executarAcaoMetas} />} />
         <Route
           path="/"
-          element={<Inicio transacoes={transacoes} metas={estadoMetas.metas} aportes={estadoMetas.aportes} />}
+          element={<Inicio transacoes={transacoes} metas={estadoMetas.metas} aportes={estadoMetas.aportes}
+            temHistorico={temHistorico} avisoTransacoes={avisoTransacoes} />}
         />
 
 
@@ -294,11 +327,13 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
               categorias={estado.categorias}
               categoriasProntas={categoriasProntas}
               erroCategorias={erroCategorias}
-              erroFinanceiro={estado.erro}
-              onLimparErro={() => dispatch({ tipo: 'limparErro' })}
-              onCadastrarTransacao={cadastrarTransacao}
-              onExcluirTransacao={excluirTransacao}
-              onEditarTransacao={editarTransacao}
+              temHistorico={temHistorico}
+              transacoesProntas={transacoesProntas}
+              gravando={gravandoTransacao}
+              avisoTransacoes={avisoTransacoes}
+              onCadastrarTransacao={campos => gravarTransacao({ metodo: 'POST', campos })}
+              onExcluirTransacao={id => gravarTransacao({ metodo: 'DELETE', id })}
+              onEditarTransacao={({ id, ...campos }: TransacaoRegistrada) => gravarTransacao({ metodo: 'PATCH', id, campos })}
             />
           }
         />
@@ -307,6 +342,8 @@ export default function Painel({ sessao, versaoToken, auth }: Props) {
         <Route path="/categorias" element={<Categorias
           categorias={estado.categorias}
           transacoes={estado.transacoes}
+          vinculosProntos={transacoesProntas && !gravandoTransacao}
+          avisoTransacoes={avisoTransacoes}
           erroCarga={erroCategorias}
           carregando={carregandoCategorias || resultado !== 'confirmada'}
           pronta={categoriasProntas}
