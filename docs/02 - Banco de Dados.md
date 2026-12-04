@@ -1,5 +1,15 @@
 # Banco de Dados
 
+## Persistência e isolamento no MVP 1.0 publicado
+
+O Supabase Development opera no plano Free. As quatro migrations foram aplicadas e validadas. Categorias, transações, metas e aportes persistem no schema `yfc_privado` do PostgreSQL.
+
+A Data API aplica grants ao papel `authenticated` e políticas RLS por proprietário. As chaves estrangeiras preservam a propriedade dos vínculos entre transações e categorias e entre aportes e metas. Os valores monetários são armazenados em centavos inteiros com `bigint`. Persistência financeira e isolamento entre contas foram aprovados nos testes realizados em produção.
+
+O plano Free inclui banco de até 500 MB e pode pausar o projeto após uma semana de inatividade. Consulte [os limites oficiais do Supabase](https://supabase.com/pricing). Use dados fictícios no ambiente público.
+
+## Histórico do modelo e das validações
+
 ## Metas e Aportes — Sandbox e Development
 
 A migration `20261203010000` foi aplicada no Sandbox após dry-run e aprovada para o Development (`xafkkoefujdkzgvxkuwu`). No Development, o dry-run indicou somente essa migration. O histórico final contém `20261124000000`, `20261125000000`, `20261203000000` e `20261203010000`.

@@ -1,8 +1,21 @@
 # Your Financial Control
 
+## Estado oficial do MVP 1.0
+
+O desenvolvimento funcional, a publicação e a validação em produção foram concluídos e aprovados. O escopo da versão 1.0 está congelado. Categorias, transações, metas e aportes persistem no Supabase, e a Visão geral é alimentada pelos dados da conta.
+
+- [Aplicação](https://yfc-t9a.pages.dev), [API](https://yfc-api.yfc-t9a.workers.dev) e [health check](https://yfc-api.yfc-t9a.workers.dev/health).
+- Cloudflare Pages com Direct Upload, Cloudflare Workers Free confirmado no painel de faturamento e Supabase Free.
+- 90 testes automatizados aprovados (22 no backend e 68 no frontend), 32 testes manuais finais em produção e 6 testes de autenticação pública aprovados.
+- Temas claro e escuro, responsividade mobile, persistência e isolamento entre contas aprovados nos testes realizados.
+
+A demonstração pública deve usar dados fictícios. A confirmação obrigatória de e-mail está temporariamente desativada, e o cadastro não verifica a propriedade do endereço informado. Veja [[01 - Arquitetura]] para as configurações publicadas e [[04 - Roadmap]] para as melhorias futuras.
+
+## Histórico do desenvolvimento
+
 ## Direção atual do MVP
 
-O desenvolvimento funcional do **MVP 1.0 está concluído**, com escopo funcional congelado. Categorias, Transações, Metas e Aportes persistem no Supabase, e a Visão geral usa os dados da conta. As quatro migrations estão aplicadas e validadas no Sandbox e no Development. O usuário aprovou Transações e Visão geral e, na etapa final, Metas e Aportes após 13 testes manuais no navegador com o Supabase Development real. Os temas claro e escuro também foram aprovados. As regras financeiras e a identidade visual foram preservadas. A próxima etapa é a publicação gratuita na Cloudflare Workers e Cloudflare Pages. Consulte [[04 - Roadmap]].
+O desenvolvimento funcional do **MVP 1.0 está concluído**, com escopo funcional congelado. Categorias, Transações, Metas e Aportes persistem no Supabase, e a Visão geral usa os dados da conta. As quatro migrations estão aplicadas e validadas no Sandbox e no Development. O usuário aprovou Transações e Visão geral e, na etapa final, Metas e Aportes após 13 testes manuais no navegador com o Supabase Development real. Os temas claro e escuro também foram aprovados. As regras financeiras e a identidade visual foram preservadas. O MVP foi publicado no [Cloudflare Pages](https://yfc-t9a.pages.dev), com a [API no Cloudflare Workers](https://yfc-api.yfc-t9a.workers.dev). A configuração das URLs do Supabase Auth e a validação de cadastro público seguem pendentes. Consulte [[04 - Roadmap]].
 
 A etapa de redesign visual do MVP de portfólio foi concluída. O usuário aprovou Login, Cadastro, Visão geral, Transações, Categorias e Metas nos temas claro e escuro. Com a aprovação de Metas, a próxima fase retoma a integração das funcionalidades financeiras com o backend Hono e o Supabase. A otimização do bundle e a auditoria completa de acessibilidade permanecem pendentes. Veja [[04 - Roadmap]], [[01 - Arquitetura]] e o [registro da validação visual](../frontend/VALIDACAO_VISUAL.md).
 

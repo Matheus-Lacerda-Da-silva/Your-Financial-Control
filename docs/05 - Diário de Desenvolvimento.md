@@ -1,5 +1,20 @@
 # Diário de Desenvolvimento
 
+## Encerramento oficial do MVP 1.0
+
+- Desenvolvimento funcional, publicação e validação em produção concluídos e aprovados. Escopo da versão 1.0 congelado.
+- Endereços definitivos: [frontend](https://yfc-t9a.pages.dev), [backend](https://yfc-api.yfc-t9a.workers.dev) e [health check](https://yfc-api.yfc-t9a.workers.dev/health). O frontend usa Pages via Direct Upload. Workers Free foi confirmado no painel de faturamento pelo usuário, e Supabase Free foi confirmado.
+- Validações aprovadas: 90 testes automatizados (22 no backend e 68 no frontend), 32 testes manuais finais em produção e 6 testes de autenticação pública. Quatro migrations aplicadas e validadas. Persistência e isolamento entre contas aprovados nos testes realizados.
+- Temas claro e escuro e responsividade mobile aprovados. Console sem erros ou avisos na última rodada de reprodução. As ocorrências anteriores de HTTP 400 e os avisos de `aria-hidden` não foram reproduzidos nessa rodada. A causa permanece sem confirmação e não há correção de código atribuída a essas ocorrências.
+- Supabase Auth com Site URL `https://yfc-t9a.pages.dev`, redirecionamento público `https://yfc-t9a.pages.dev/acesso` e URLs locais preservadas. Provedor Email habilitado. Confirmação obrigatória desativada temporariamente, sem verificação da propriedade do e-mail no cadastro. A demonstração pública deve usar dados fictícios.
+- Melhorias futuras: otimização do bundle JavaScript, auditoria completa de acessibilidade e revisão da confirmação de e-mail antes de ampliar o uso da demonstração. Veja [[04 - Roadmap]].
+
+## 2026-12-03 — Publicação do MVP 1.0 na Cloudflare
+
+- O projeto `yfc` foi publicado via Direct Upload no [Cloudflare Pages](https://yfc-t9a.pages.dev), na branch de produção `main`. A [API Hono](https://yfc-api.yfc-t9a.workers.dev) usa o Supabase Development existente. O CORS aceita o domínio oficial do Pages e `http://localhost:5173`.
+- Verificações públicas: `/health` respondeu 200 e `/api/v1/me` respondeu 401 sem Bearer. O preflight permitiu as duas origens configuradas e omitiu o cabeçalho de permissão para uma origem externa. A raiz e as rotas SPA retornaram 200. O build de produção e os 90 testes locais passaram.
+- No Supabase Auth, definir o Site URL como `https://yfc-t9a.pages.dev` e adicionar `https://yfc-t9a.pages.dev/acesso` aos redirecionamentos permitidos, preservando as URLs locais. A confirmação por e-mail está ativa. Conferir o SMTP no painel e validar cadastro e login públicos após configurar o redirecionamento. O Worker herdou o modelo Standard da conta. Conferir a assinatura em Billing antes de considerar concluído o requisito de gratuidade.
+
 ## 2026-12-03 — Encerramento do desenvolvimento funcional do MVP 1.0
 
 - O usuário aprovou a persistência de Metas e Aportes após 13 testes manuais bem-sucedidos no navegador com o Supabase Development real. Os temas claro e escuro também foram aprovados.

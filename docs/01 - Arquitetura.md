@@ -1,5 +1,15 @@
 # Arquitetura
 
+## Arquitetura publicada do MVP 1.0
+
+- O [Cloudflare Pages](https://yfc-t9a.pages.dev) serve o build estático da SPA React via Direct Upload. A [API Hono](https://yfc-api.yfc-t9a.workers.dev) está no Cloudflare Workers Free. O [health check](https://yfc-api.yfc-t9a.workers.dev/health) é público e independente do Supabase.
+- O navegador usa Supabase Auth por HTTPS para cadastro, login e sessão. O Hono valida o Bearer com `auth.getUser` e encaminha o JWT do usuário à Data API. O papel `authenticated`, os grants e a RLS do PostgreSQL delimitam o acesso. O Supabase Development usa o plano Free.
+- O CORS permite a origem oficial do Pages e `http://localhost:5173`. No Supabase Auth, a **Site URL** é `https://yfc-t9a.pages.dev` e o redirecionamento público permitido é `https://yfc-t9a.pages.dev/acesso`. O desenvolvimento local usa `http://localhost:5173/acesso`.
+- O provedor Email está habilitado e a confirmação obrigatória foi desativada temporariamente. A propriedade do e-mail informado no cadastro não é verificada. Use dados fictícios na demonstração pública.
+- A publicação e a validação em produção foram aprovadas. O diagrama da arquitetura está no [README](../README.md).
+
+## Histórico da arquitetura
+
 Metas e Aportes reutilizam Hono, JWT e Data API. A listagem de metas reúne os aportes da conta em lotes para alimentar Metas e Visão geral. As operações recarregam o estado após a confirmação, e a renovação mantém os dados da conta até a nova leitura. Metas e aportes têm estado separado de transações e saldo.
 
 ## Arquitetura aprovada para o MVP

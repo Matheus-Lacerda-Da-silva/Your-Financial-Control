@@ -1,5 +1,14 @@
 # Regras Financeiras
 
+## Regras vigentes no MVP 1.0 publicado
+
+- Receitas, despesas e saldo são derivados das transações persistidas da conta. Receitas somam ao saldo e despesas são subtraídas. A aplicação trabalha com centavos inteiros e rejeita frações de centavo. O PostgreSQL armazena os valores em `bigint`.
+- Uma transação pertence ao usuário autenticado e referencia uma categoria do mesmo proprietário e tipo. Categorias vinculadas ficam protegidas contra exclusão e alteração de tipo.
+- Aportes são positivos e limitados ao valor restante da meta. A reserva e os aportes integram o progresso da meta, em um fluxo independente das transações e do saldo.
+- As regras financeiras e a persistência foram aprovadas nos testes em produção. O escopo da versão 1.0 está congelado. As seções históricas registram estados intermediários, inclusive a fase em memória.
+
+## Histórico das regras e da integração
+
 ## Referência civil do MVP integrado
 
 Na integração de transações, PostgreSQL mantém os limites separados por tipo e calcula as somas em precisão exata. A API transporta cada lançamento como um inteiro seguro em centavos e recusa números fracionários antes de gravar. Saldo e evolução continuam derivados na interface. O Sandbox confirmou o valor no teto e a rejeição de zero, fração e excesso acumulado pela Data API real. O Development passou no verificador SQL e confirmou a ida e volta de 12.345 centavos pela Data API.
