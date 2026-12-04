@@ -7,7 +7,9 @@ Aplicação web de controle financeiro pessoal desenvolvida para apresentação 
 
 **MVP 1.0 publicado e aprovado.** O desenvolvimento funcional, a publicação e a validação em produção foram concluídos. O escopo da versão 1.0 está congelado.
 
-[Acessar a aplicação](https://yfc-t9a.pages.dev) · [API pública](https://yfc-api.yfc-t9a.workers.dev) · [Health check](https://yfc-api.yfc-t9a.workers.dev/health)
+[Acessar a aplicação](https://yourfinancialcontrol.pages.dev) · [API pública](https://yfc-api.yfc-t9a.workers.dev) · [Health check](https://yfc-api.yfc-t9a.workers.dev/health)
+
+O [endereço anterior](https://yfc-t9a.pages.dev) segue ativo por compatibilidade.
 
 ## Funcionalidades
 
@@ -108,12 +110,13 @@ npm.cmd --prefix frontend test
 | Testes automatizados | **90 aprovados** — 22 no backend e 68 no frontend. |
 | Testes manuais finais em produção | **32 aprovados**. |
 | Testes de autenticação pública | **6 aprovados**. |
+| Validação do novo endereço | **11 de 11 testes manuais aprovados**, incluindo cadastro, login, logout e persistência financeira. |
 | Banco e isolamento | Quatro migrations aplicadas e validadas. Persistência financeira e isolamento entre contas aprovados nos testes realizados. |
 | Interface | Temas claro e escuro e responsividade mobile aprovados. Console sem erros ou avisos na última rodada de reprodução. |
 
 ## Infraestrutura e planos gratuitos
 
-O frontend é publicado no Cloudflare Pages via Direct Upload a partir de `frontend/dist`. A API `yfc-api` é publicada com Wrangler no Cloudflare Workers. A autenticação e o banco usam o Supabase Development existente. A publicação usa Cloudflare Pages, Workers Free e Supabase Free. No Supabase Auth, o provedor Email está habilitado, a Site URL é `https://yfc-t9a.pages.dev` e o retorno público permitido é `https://yfc-t9a.pages.dev/acesso`. As URLs de desenvolvimento foram preservadas.
+O frontend é publicado no Cloudflare Pages via Direct Upload a partir de `frontend/dist`. A API `yfc-api` é publicada com Wrangler no Cloudflare Workers. A autenticação e o banco usam o Supabase Development existente. A publicação usa Cloudflare Pages, Workers Free e Supabase Free. No Supabase Auth, o provedor Email está habilitado, a Site URL é `https://yourfinancialcontrol.pages.dev` e os redirecionamentos cadastrados são `https://yourfinancialcontrol.pages.dev/acesso`, `https://yfc-t9a.pages.dev/acesso` e `http://localhost:5173/acesso`. O CORS permite os dois endereços públicos e `http://localhost:5173`.
 
 | Serviço | Limites relevantes |
 | --- | --- |

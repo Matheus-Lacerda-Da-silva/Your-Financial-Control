@@ -2,9 +2,9 @@
 
 ## Arquitetura publicada do MVP 1.0
 
-- O [Cloudflare Pages](https://yfc-t9a.pages.dev) serve o build estático da SPA React via Direct Upload. A [API Hono](https://yfc-api.yfc-t9a.workers.dev) está no Cloudflare Workers Free. O [health check](https://yfc-api.yfc-t9a.workers.dev/health) é público e independente do Supabase.
+- O [frontend oficial](https://yourfinancialcontrol.pages.dev) no Cloudflare Pages serve o build estático da SPA React via Direct Upload. A [API Hono](https://yfc-api.yfc-t9a.workers.dev) está no Cloudflare Workers Free. O [health check](https://yfc-api.yfc-t9a.workers.dev/health) é público e independente do Supabase.
 - O navegador usa Supabase Auth por HTTPS para cadastro, login e sessão. O Hono valida o Bearer com `auth.getUser` e encaminha o JWT do usuário à Data API. O papel `authenticated`, os grants e a RLS do PostgreSQL delimitam o acesso. O Supabase Development usa o plano Free.
-- O CORS permite a origem oficial do Pages e `http://localhost:5173`. No Supabase Auth, a **Site URL** é `https://yfc-t9a.pages.dev` e o redirecionamento público permitido é `https://yfc-t9a.pages.dev/acesso`. O desenvolvimento local usa `http://localhost:5173/acesso`.
+- O CORS permite `https://yourfinancialcontrol.pages.dev`, `https://yfc-t9a.pages.dev` e `http://localhost:5173`. O endereço anterior permanece ativo por compatibilidade. No Supabase Auth, a **Site URL** é `https://yourfinancialcontrol.pages.dev` e os três redirecionamentos cadastrados são `https://yourfinancialcontrol.pages.dev/acesso`, `https://yfc-t9a.pages.dev/acesso` e `http://localhost:5173/acesso`.
 - O provedor Email está habilitado e a confirmação obrigatória foi desativada temporariamente. A propriedade do e-mail informado no cadastro não é verificada. Use dados fictícios na demonstração pública.
 - A publicação e a validação em produção foram aprovadas. O diagrama da arquitetura está no [README](../README.md).
 

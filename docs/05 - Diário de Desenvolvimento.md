@@ -1,9 +1,15 @@
 # Diário de Desenvolvimento
 
+## Oficialização do endereço público
+
+- O [frontend oficial](https://yourfinancialcontrol.pages.dev) foi publicado no Cloudflare Pages via Direct Upload. O [endereço anterior](https://yfc-t9a.pages.dev) continua ativo por compatibilidade. A [API](https://yfc-api.yfc-t9a.workers.dev) e o [health check](https://yfc-api.yfc-t9a.workers.dev/health) mantêm seus endereços.
+- O usuário aprovou os 11 testes manuais do novo endereço, incluindo cadastro, login, logout e persistência financeira. O MVP mantém as mesmas funcionalidades e os planos gratuitos.
+- O CORS aceita os dois endereços públicos e `http://localhost:5173`. O usuário configurou a Site URL no Supabase Auth como `https://yourfinancialcontrol.pages.dev` e cadastrou três redirecionamentos: `https://yourfinancialcontrol.pages.dev/acesso`, `https://yfc-t9a.pages.dev/acesso` e `http://localhost:5173/acesso`.
+
 ## Encerramento oficial do MVP 1.0
 
 - Desenvolvimento funcional, publicação e validação em produção concluídos e aprovados. Escopo da versão 1.0 congelado.
-- Endereços definitivos: [frontend](https://yfc-t9a.pages.dev), [backend](https://yfc-api.yfc-t9a.workers.dev) e [health check](https://yfc-api.yfc-t9a.workers.dev/health). O frontend usa Pages via Direct Upload. Workers Free foi confirmado no painel de faturamento pelo usuário, e Supabase Free foi confirmado.
+- Endereços na publicação inicial: [frontend](https://yfc-t9a.pages.dev), [backend](https://yfc-api.yfc-t9a.workers.dev) e [health check](https://yfc-api.yfc-t9a.workers.dev/health). O frontend usa Pages via Direct Upload. Workers Free foi confirmado no painel de faturamento pelo usuário, e Supabase Free foi confirmado.
 - Validações aprovadas: 90 testes automatizados (22 no backend e 68 no frontend), 32 testes manuais finais em produção e 6 testes de autenticação pública. Quatro migrations aplicadas e validadas. Persistência e isolamento entre contas aprovados nos testes realizados.
 - Temas claro e escuro e responsividade mobile aprovados. Console sem erros ou avisos na última rodada de reprodução. As ocorrências anteriores de HTTP 400 e os avisos de `aria-hidden` não foram reproduzidos nessa rodada. A causa permanece sem confirmação e não há correção de código atribuída a essas ocorrências.
 - Supabase Auth com Site URL `https://yfc-t9a.pages.dev`, redirecionamento público `https://yfc-t9a.pages.dev/acesso` e URLs locais preservadas. Provedor Email habilitado. Confirmação obrigatória desativada temporariamente, sem verificação da propriedade do e-mail no cadastro. A demonstração pública deve usar dados fictícios.

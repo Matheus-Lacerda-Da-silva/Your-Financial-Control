@@ -4,9 +4,10 @@
 
 O desenvolvimento funcional, a publicação e a validação em produção foram concluídos e aprovados. O escopo da versão 1.0 está congelado. Categorias, transações, metas e aportes persistem no Supabase, e a Visão geral é alimentada pelos dados da conta.
 
-- [Aplicação](https://yfc-t9a.pages.dev), [API](https://yfc-api.yfc-t9a.workers.dev) e [health check](https://yfc-api.yfc-t9a.workers.dev/health).
+- [Aplicação oficial](https://yourfinancialcontrol.pages.dev), [endereço anterior](https://yfc-t9a.pages.dev) ativo por compatibilidade, [API](https://yfc-api.yfc-t9a.workers.dev) e [health check](https://yfc-api.yfc-t9a.workers.dev/health).
 - Cloudflare Pages com Direct Upload, Cloudflare Workers Free confirmado no painel de faturamento e Supabase Free.
 - 90 testes automatizados aprovados (22 no backend e 68 no frontend), 32 testes manuais finais em produção e 6 testes de autenticação pública aprovados.
+- O novo endereço passou nos 11 testes manuais, incluindo cadastro, login, logout e persistência financeira.
 - Temas claro e escuro, responsividade mobile, persistência e isolamento entre contas aprovados nos testes realizados.
 
 A demonstração pública deve usar dados fictícios. A confirmação obrigatória de e-mail está temporariamente desativada, e o cadastro não verifica a propriedade do endereço informado. Veja [[01 - Arquitetura]] para as configurações publicadas e [[04 - Roadmap]] para as melhorias futuras.
